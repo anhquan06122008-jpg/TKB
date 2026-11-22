@@ -1,5 +1,5 @@
-// QLHT Service Worker — Enables offline launching from iPhone/Android Home Screen
-const CACHE_NAME = 'qlht-static-v1';
+// QLHT Service Worker — Enables offline launching, cached assets & Web Push / Notification handling
+const CACHE_NAME = 'qlht-static-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -29,7 +29,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Never intercept cross-origin requests or API calls
+  // Never intercept cross-origin requests, SSE streams, or API calls
   if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) {
     return;
   }
@@ -44,5 +44,41 @@ self.addEventListener('fetch', (event) => {
         return res;
       })
       .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
+  );
+});
+
+// OS-level Web Push listener (active when HTTPS + VAPID Web Push are configured)
+self.addEventListener('push', (event) => {
+  let payload = { title: 'QLHT — Nhắc lịch học tập', body: 'Bạn có lịch hoặc hạn chót sắp tới.', tag: 'qlht-push' };
+  try {
+    if (event.data) {
+      const parsed = event.data.json();
+      payload = { ...payload, ...parsed };
+    }
+  } catch (e) {
+    if (event.data) payload.body = event.data.text();
+  }
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      tag: payload.tag || 'qlht-push',
+      icon: './icon.svg',
+      badge: './icon.svg',
+      renotify: true,
+      data: { url: payload.url || './index.html' }
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || './index.html';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if ('focus' in client) return client.focus();
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
+    })
   );
 });
