@@ -153,31 +153,34 @@ Hệ thống hoạt động theo mô hình **Hybrid Cloud 24/7 (học hỏi tr�
 ## 17. GitHub Commit Hash
 
 - **Code & Infrastructure Commit:** `cd1aa34b30c853985bb000e7a1a4c4720a4cc767` (nhánh `main`, đẩy lên `https://github.com/anhquan06122008-jpg/TKB.git`).
+- **Production Cloud Endpoint Cutover:** Cập nhật `DEFAULT_CLOUD_CONFIG_URL` sang trực tiếp `https://tkb-taupe.vercel.app/api/config` để TKB hoàn toàn độc lập với QEnglish.
 
 ---
 
-## 18. URL Production & Trạng Thái Vercel
+## 18. URL Production & Trạng Thái Vercel / Supabase (Đã Xác Minh Trực Tiếp)
 
-- **GitHub Pages Production URL:** `https://anhquan06122008-jpg.github.io/TKB/` (tự động build lại từ nhánh `main` sau khi push).
-- **Vercel Production URL:** Chưa tự động tạo được từ máy này vì máy chưa cài `vercel` CLI và chưa đăng nhập phiên Vercel. Toàn bộ file cấu hình Vercel ([vercel.json](file:///c:/Users/anhqu/Downloads/TKB/vercel.json), [api/config.js](file:///c:/Users/anhqu/Downloads/TKB/api/config.js), [api/health.js](file:///c:/Users/anhqu/Downloads/TKB/api/health.js)) đã sẵn sàng 100% để bạn bấm Import trên Vercel Dashboard (tùy chọn).
+- **Vercel Production URL (Khuyên dùng chính thức 24/7):** `https://tkb-taupe.vercel.app`
+  - `GET https://tkb-taupe.vercel.app/api/health` -> **HTTP 200**: `{"ok": true, "status": "healthy", "app": "QLHT / EduMate TKB", "runtime": "vercel-serverless", "supabase": {"configured": true, "reachable": true}}`
+  - `GET https://tkb-taupe.vercel.app/api/config` -> **HTTP 200**: `{"ok": true, "app": "QLHT / EduMate TKB", "authConfigured": true, "supabaseUrl": "https://tlgjhakqijpnjnvtpzoj.supabase.co"}`
+- **GitHub Pages Production URL:** `https://anhquan06122008-jpg.github.io/TKB/` (tự động kết nối tới `https://tkb-taupe.vercel.app/api/config` và hiển thị banner `☁️ Cloud 24/7 đã bật (Supabase)`).
+- **Supabase Cloud (`tlgjhakqijpnjnvtpzoj`):**
+  - Đã chạy thành công [supabase_cloud_direct.sql](file:///c:/Users/anhqu/Downloads/TKB/supabase_cloud_direct.sql), xác nhận tạo đủ 5 bảng `tkb_user_profiles`, `tkb_user_snapshots`, `tkb_user_devices`, `tkb_user_backups`, `tkb_audit_logs` kèm RLS và Realtime.
+  - Xác nhận toàn bộ các bảng của QEnglish (`user_study_snapshots`, `qenglish_user_snapshots`, `user_profiles`, `user_devices`, `user_materials`, `user_writing_drafts`, `user_writing_submissions`) còn nguyên vẹn và `https://q-english.vercel.app/api/health` đạt `status: "healthy"`.
+  - Đã lưu Redirect URLs gồm cả `https://q-english.vercel.app/**`, `https://anhquan06122008-jpg.github.io/TKB/**`, và `https://tkb-taupe.vercel.app/**`.
 
 ---
 
-## 19. Những Phần Cần Bạn Thao Tác 1 Lần Trên Dashboard Bên Ngoài
+## 19. Thao Tác Duy Nhất Bạn Cần Làm Trên Laptop / iPhone Để Đẩy Lịch Hiện Tại Lên Cloud
 
-1. **Chạy SQL trên Supabase Dashboard (bắt buộc 1 lần để lưu bảng TKB lên Cloud):**
-   - Mở dự án Supabase của bạn (có thể dùng ngay dự án đang chạy cho QEnglish) -> **SQL Editor** -> dán toàn bộ [supabase_cloud_direct.sql](file:///c:/Users/anhqu/Downloads/TKB/supabase_cloud_direct.sql) -> bấm **Run**.
-   - Vào **Authentication → URL Configuration → Redirect URLs** thêm `https://anhquan06122008-jpg.github.io/TKB/**` (và domain Vercel TKB nếu bạn deploy thêm lên Vercel).
-2. **Chuyển lịch đang có trên Laptop (`Anh Quân (Tại máy)`) lên Cloud:**
-   - Sau khi GitHub Pages cập nhật (1–2 phút), tải lại trang trên Laptop -> bấm nút mới **☁️ Đăng nhập Cloud & Đồng bộ ĐT** ở cột trái -> đăng nhập Email & Mật khẩu -> toàn bộ các môn đang hiển thị trên laptop sẽ tự động đẩy lên Cloud và hiện ngay trên iPhone.
-3. **(Tùy chọn) Deploy thêm lên Vercel cho riêng TKB:** Import repo `anhquan06122008-jpg/TKB` trên Vercel và thêm 2 biến môi trường `SUPABASE_URL` và `SUPABASE_ANON_KEY`.
+1. Trên **Laptop** (nơi đang có lịch trong `Anh Quân (Tại máy)`): tải lại trang (`Ctrl + Shift + R`) -> bấm nút **`☁️ Đăng nhập Cloud & Đồng bộ ĐT`** ở cột trái -> đăng nhập bằng Email & Mật khẩu của bạn (dùng luôn tài khoản Email đã có trên QEnglish). Toàn bộ các môn học hiện có trên laptop sẽ tự động tải lên Cloud `tkb_user_snapshots`.
+2. Trên **iPhone / mọi máy khác**: mở **`https://tkb-taupe.vercel.app`** (hoặc `https://anhquan06122008-jpg.github.io/TKB/`) -> đăng nhập cùng Email & Mật khẩu đó -> nhận đủ toàn bộ lịch học và đồng bộ Real-time kể cả khi tắt laptop.
 
 ---
 
 ## 20. Những Phần Chưa Thể Kiểm Thử Trực Tiếp Trong Sandbox
 
-- Thực thi trực tiếp `supabase_cloud_direct.sql` trên Supabase Dashboard (do không có quyền đăng nhập tài khoản Supabase của bạn) và đăng nhập tài khoản thật `anhquan06122008@gmail.com` trên điện thoại vật lý sau khi bạn chạy SQL xong.
-- Đẩy thông báo Web Push khi đóng hẳn trình duyệt (cần cấu hình `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY` và gói `pywebpush` trên server).
+- Đăng nhập bằng mật khẩu cá nhân của tài khoản thật `anhquan06122008@gmail.com` trên điện thoại vật lý của bạn (không bao giờ yêu cầu hay nhập mật khẩu riêng của người dùng).
+- Đẩy thông báo Web Push khi đóng hẳn trình duyệt (tùy chọn nâng cao cần cấu hình thêm khóa `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY` và gói `pywebpush`).
 
 ---
 
