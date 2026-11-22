@@ -611,8 +611,8 @@ body {
   padding: 14px 8px;
   border-right: 1px solid var(--border);
   border-bottom: 1px solid var(--border-light);
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 700;
   color: var(--time-col);
   text-align: center;
   display: flex;
@@ -641,6 +641,29 @@ body {
 }
 .grid-cell:hover {
   background-color: var(--bg-hover);
+}
+.grid-cell:empty {
+  cursor: pointer;
+}
+.grid-cell:empty::after {
+  content: "+ Thêm lịch";
+  position: absolute;
+  inset: 6px;
+  border: 1px dashed rgba(139, 92, 246, 0.35);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+  background: rgba(139, 92, 246, 0.05);
+}
+.grid-cell:empty:hover::after {
+  opacity: 1;
 }
 
 /* Event Class Blocks (EduMate Pill Style) */
@@ -693,6 +716,45 @@ body {
   padding: 1px 5px;
   border-radius: 4px;
   width: fit-content;
+}
+.class-pill.custom-time-pill {
+  border-width: 1.5px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.26);
+}
+.class-pill .custom-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.22);
+  color: inherit;
+  width: fit-content;
+}
+.class-pill .overlap-warn-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(239, 68, 68, 0.92);
+  color: #ffffff;
+  width: fit-content;
+}
+.cell-multi-sessions {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  align-items: stretch;
+}
+.cell-multi-sessions > .class-pill {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 /* Course Selector Tabs & Extended Color Picker Modal */
@@ -2067,16 +2129,31 @@ legend {
       </div>
     </fieldset>
 
-    <!-- Bước 4: Chọn tiết học tương ứng -->
+    <!-- Bước 4: Chế độ thời gian & Chọn tiết / khung giờ học tương ứng -->
     <div id="newSlotConfigContainer" style="display: none; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 14px; background: var(--bg-card);">
-      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;">
-        <span style="font-weight: 700; font-size: 12px; color: var(--primary);">Tiết học theo thứ</span>
+      <input type="hidden" id="addTimeModeInput" value="fpt">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
+        <span style="font-weight: 700; font-size: 12px; color: var(--primary);">Chế độ thời gian môn học</span>
         <label style="font-size: 11.5px; display: flex; align-items: center; gap: 5px; cursor: pointer; color: var(--text-muted);">
-          <input type="checkbox" id="syncSlotsCheckbox" checked> Áp dụng cùng tiết cho mọi thứ đã chọn
+          <input type="checkbox" id="syncSlotsCheckbox" checked> <span id="syncSlotsLabelText">Áp dụng cùng tiết / giờ cho mọi thứ đã chọn</span>
         </label>
       </div>
+      <div class="course-mode-tabs" role="tablist" aria-label="Chế độ thời gian môn học" style="margin-bottom: 8px;">
+        <button type="button" class="course-mode-tab active" id="modeTimeFptBtn" data-time-mode="fpt">
+          🏫 Thời gian cố định theo FPT (Tiết 1–8)
+        </button>
+        <button type="button" class="course-mode-tab" id="modeTimeCustomBtn" data-time-mode="custom">
+          ⏱️ Thời gian tự điều chỉnh (Tùy chọn giờ)
+        </button>
+      </div>
+      <p id="addTimeModeHint" style="font-size: 11.5px; color: var(--text-muted); margin: 0 0 8px 0;">
+        Chọn Tiết 1 đến Tiết 8 theo khung giờ chuẩn FPT (07:00–08:30 đến 19:30–21:00).
+      </p>
       <div id="newSlotPickersGroup" style="display: grid; gap: 8px;"></div>
     </div>
+
+    <!-- Xem trước lịch học trước khi lưu -->
+    <div id="addSchedulePreviewBox" style="border: 1px dashed var(--primary); border-radius: var(--radius-sm); padding: 9px 12px; background: rgba(139, 92, 246, 0.06); font-size: 12px; display: grid; gap: 4px;"></div>
 
     <!-- Bước 5: Phòng học & Giảng viên -->
     <div class="add-two-col-mobile" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
@@ -2141,12 +2218,33 @@ legend {
     </div>
 
     <div class="add-two-col-mobile" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-      <label>Tiết học
-        <select id="editCourseSlot"></select>
+      <label>Chế độ thời gian
+        <select id="editTimeModeSelect">
+          <option value="fpt">🏫 Thời gian cố định theo FPT (Tiết 1–8)</option>
+          <option value="custom">⏱️ Thời gian tự điều chỉnh (Tùy chọn giờ)</option>
+        </select>
       </label>
       <label>Phòng / Nền tảng
         <input id="editCourseRoom" maxlength="60">
       </label>
+    </div>
+
+    <div id="editFptSlotWrap">
+      <label>Tiết học cố định FPT
+        <select id="editCourseSlot"></select>
+      </label>
+    </div>
+
+    <div id="editCustomTimeWrap" style="display: none; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; background: var(--bg-input);">
+      <div class="add-two-col-mobile" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <label>Giờ bắt đầu
+          <input type="time" id="editCourseStartTime" value="08:00">
+        </label>
+        <label>Giờ kết thúc
+          <input type="time" id="editCourseEndTime" value="09:45">
+        </label>
+      </div>
+      <div id="editCustomDurationText" style="font-size: 11.5px; color: var(--primary); font-weight: 600; margin-top: 6px;"></div>
     </div>
 
     <div class="add-two-col-mobile" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
@@ -5448,11 +5546,31 @@ legend {
     if (r.skip && r.skip.includes(k)) return null;
 
     const m = (r.moved && r.moved[k]) || {};
+    const effSlot = Math.max(1, Math.min(8, Number(m.slot ?? r.slot) || 1));
+    const rawMode = m.timeMode ?? r.timeMode ?? '';
+    const rawStart = m.startTime ?? r.startTime ?? '';
+    const rawEnd = m.endTime ?? r.endTime ?? '';
+    const isCustom = (rawMode === 'custom' && rawStart && rawEnd);
+    const timeMode = isCustom ? 'custom' : 'fpt';
+    const defPair = DEFAULT_SLOTS[effSlot - 1] || ['07:00', '08:30'];
+    const startTime = isCustom ? rawStart : defPair[0];
+    const endTime = isCustom ? rawEnd : defPair[1];
+    const startMins = timeToMins(startTime) ?? timeToMins(defPair[0]);
+    const endMins = timeToMins(endTime) ?? timeToMins(defPair[1]);
+    const durationMins = Math.max(15, endMins - startMins);
+    const anchorSlot = isCustom ? slotForStartTime(startTime) : effSlot;
+
     return {
       rule: r,
       date: k,
       courseId: sub.courseId || sub.id || r.courseId || r.sid || '',
-      slot: m.slot ?? r.slot,
+      slot: anchorSlot,
+      timeMode,
+      startTime,
+      endTime,
+      startMins,
+      endMins,
+      durationMins,
       room: m.room ?? r.room,
       name: m.name ?? r.name ?? sub.name ?? 'Môn học',
       code: m.code ?? r.code ?? sub.code ?? '',
@@ -5478,8 +5596,13 @@ legend {
       for (const other of appState.rules) {
         if (other.id === cand.id || skipIds.includes(other.id)) continue;
         const p = occOn(other, o.date);
-        if (p && p.slot === o.slot && other.sid !== cand.sid) {
-          hits.push(`${shown(o.date)} · Tiết ${o.slot}: ${subj(other.sid)?.name || p.name || 'Môn khác'}`);
+        if (!p || other.sid === cand.sid) continue;
+        const overlapsTime = (o.startMins < p.endMins && p.startMins < o.endMins);
+        if (overlapsTime || p.slot === o.slot) {
+          const timeDesc = (o.timeMode === 'custom' || p.timeMode === 'custom')
+            ? `${o.startTime}–${o.endTime} trùng ${p.startTime}–${p.endTime}`
+            : `Tiết ${o.slot}`;
+          hits.push(`${shown(o.date)} · ${timeDesc}: ${subj(other.sid)?.name || p.name || 'Môn khác'}`);
         }
       }
     }
@@ -5496,11 +5619,56 @@ legend {
     return Number(m[1]) * 60 + Number(m[2]);
   }
 
-  function checkExamClashes(d, slot) {
+  function minsToTime(mins) {
+    const clamped = Math.max(0, Math.min(23 * 60 + 59, Math.round(Number(mins) || 0)));
+    const h = Math.floor(clamped / 60);
+    const m = clamped % 60;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  }
+
+  function formatDurationVN(mins) {
+    const total = Math.max(0, Math.round(Number(mins) || 0));
+    const h = Math.floor(total / 60);
+    const m = total % 60;
+    if (h > 0 && m > 0) return `${h}h${m}p (${total} phút)`;
+    if (h > 0) return `${h} giờ (${total} phút)`;
+    return `${m} phút`;
+  }
+
+  function slotForStartTime(hhmm) {
+    const mins = timeToMins(hhmm);
+    if (mins === null) return 1;
+    let bestSlot = 1;
+    let bestDist = Infinity;
+    for (let i = 0; i < DEFAULT_SLOTS.length; i++) {
+      const sStart = timeToMins(DEFAULT_SLOTS[i][0]);
+      const sEnd = timeToMins(DEFAULT_SLOTS[i][1]);
+      if (mins >= sStart && mins < sEnd) return i + 1;
+      if (mins >= sStart && (i === DEFAULT_SLOTS.length - 1 || mins < timeToMins(DEFAULT_SLOTS[i + 1][0]))) {
+        return i + 1;
+      }
+      const dist = Math.abs(mins - sStart);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestSlot = i + 1;
+      }
+    }
+    return bestSlot;
+  }
+
+  function checkExamClashes(d, slot, customStartTime = '', customEndTime = '') {
     const exList = examsOnDate(d);
-    if (!exList.length || !DEFAULT_SLOTS[slot - 1]) return [];
-    const sStart = timeToMins(DEFAULT_SLOTS[slot - 1][0]);
-    const sEnd = timeToMins(DEFAULT_SLOTS[slot - 1][1]);
+    if (!exList.length) return [];
+    let sStart = null;
+    let sEnd = null;
+    if (customStartTime && customEndTime) {
+      sStart = timeToMins(customStartTime);
+      sEnd = timeToMins(customEndTime);
+    } else if (DEFAULT_SLOTS[slot - 1]) {
+      sStart = timeToMins(DEFAULT_SLOTS[slot - 1][0]);
+      sEnd = timeToMins(DEFAULT_SLOTS[slot - 1][1]);
+    }
+    if (sStart === null || sEnd === null) return [];
     const hits = [];
     for (const ex of exList) {
       const exStart = timeToMins(ex.time || '08:00');
@@ -5515,6 +5683,41 @@ legend {
       }
     }
     return hits;
+  }
+
+  function occsOnDate(d) {
+    const list = [];
+    for (const r of appState.rules) {
+      const o = occOn(r, d);
+      if (o) list.push(o);
+    }
+    list.sort((a, b) => (a.startMins - b.startMins) || (a.slot - b.slot) || String(a.rule.id).localeCompare(String(b.rule.id)));
+    for (let i = 0; i < list.length; i++) {
+      const a = list[i];
+      const cluster = [a];
+      for (let j = 0; j < list.length; j++) {
+        if (i === j) continue;
+        const b = list[j];
+        if (a.startMins < b.endMins && b.startMins < a.endMins) {
+          cluster.push(b);
+        }
+      }
+      if (cluster.length > 1) {
+        cluster.sort((x, y) => (x.startMins - y.startMins) || String(x.rule.id).localeCompare(String(y.rule.id)));
+        a.hasOverlap = true;
+        a.overlapCount = cluster.length;
+        a.overlapIndex = cluster.findIndex(x => x.rule.id === a.rule.id);
+      } else {
+        a.hasOverlap = false;
+        a.overlapCount = 1;
+        a.overlapIndex = 0;
+      }
+    }
+    return list;
+  }
+
+  function occsAtCell(d, s) {
+    return occsOnDate(d).filter(o => o.slot === s);
   }
 
   function occAt(d, s) {
@@ -5582,22 +5785,30 @@ legend {
 
   function renderGridBody() {
     const days = [0, 1, 2, 3, 4, 5, 6].map(i => addDays(currentMonday, i));
+    const occsByDay = {};
+    for (const d of days) {
+      occsByDay[d] = occsOnDate(d);
+    }
     let html = '';
 
     for (let slot = 1; slot <= 8; slot++) {
-      const slotTime = DEFAULT_SLOTS[slot - 1];
-      // Time label column
+      // Time label column: ONLY display "Tiết 1" .. "Tiết 8" (no hardcoded hour range under slot label)
       html += `
         <div class="time-slot-label">
           <span>Tiết ${slot}</span>
-          <small>${slotTime[0]}–${slotTime[1]}</small>
         </div>
       `;
 
       // 7 Day cells for this slot
       for (const d of days) {
-        const o = occAt(d, slot);
-        html += `<div class="grid-cell" data-date="${d}" data-slot="${slot}">${o ? renderClassCard(o) : ''}</div>`;
+        const cellOccs = (occsByDay[d] || []).filter(o => o.slot === slot);
+        let cellInner = '';
+        if (cellOccs.length === 1) {
+          cellInner = renderClassCard(cellOccs[0]);
+        } else if (cellOccs.length > 1) {
+          cellInner = `<div class="cell-multi-sessions">${cellOccs.map(o => renderClassCard(o)).join('')}</div>`;
+        }
+        html += `<div class="grid-cell" data-date="${d}" data-slot="${slot}">${cellInner}</div>`;
       }
     }
 
@@ -5608,22 +5819,40 @@ legend {
     const sub = subj(o.rule.sid) || subj(o.rule.courseId) || o.rule.detachedCourse || {};
     const color = normalizeHexColor(sub.color || o.color) || '#7c3aed';
     const cp = getContrastPaletteForBg(color);
-    const slotTime = DEFAULT_SLOTS[o.slot - 1];
-    const timeStr = `${slotTime[0]} – ${slotTime[1]}`;
-    const tipParts = [o.name, o.code, o.room, o.lecturer, o.notes].filter(Boolean);
+    const isCustom = o.timeMode === 'custom';
+    const slotTime = DEFAULT_SLOTS[o.slot - 1] || ['07:00', '08:30'];
+    const startStr = isCustom ? o.startTime : slotTime[0];
+    const endStr = isCustom ? o.endTime : slotTime[1];
+    const timeStr = `${startStr} – ${endStr}`;
+    const tipParts = [o.name, o.code, timeStr, o.room, o.lecturer, o.notes].filter(Boolean);
+
+    // Proportional height & offset for custom time mode so 08:00-09:45 (105m) vs 18:00-19:30 (90m) reflect actual duration
+    let customVisualStyle = '';
+    if (isCustom) {
+      const slotStartMin = timeToMins(slotTime[0]);
+      const offsetMins = Math.max(-30, Math.min(75, (o.startMins || slotStartMin) - slotStartMin));
+      const offsetPx = Math.round((offsetMins / 90) * 32);
+      const scaleRatio = Math.max(0.75, Math.min(2.2, (o.durationMins || 90) / 90));
+      const minHeightPx = Math.round(74 * scaleRatio);
+      customVisualStyle = `height: auto; min-height: ${minHeightPx}px; ${offsetPx > 0 ? `margin-top: ${offsetPx}px;` : ''}`;
+    }
 
     return `
-      <button type="button" class="class-pill" draggable="true"
-              style="background: ${color}; color: ${cp.text}; --pill-text: ${cp.text}; --pill-sub: ${cp.subText}; --pill-border: ${cp.border}; --pill-badge-bg: ${cp.badgeBg}; --pill-badge-text: ${cp.badgeText};" 
-              data-rule="${o.rule.id}" data-date="${o.date}" data-slot="${o.slot}" data-course-id="${esc(o.courseId || '')}" title="${esc(tipParts.join(' · '))} (Kéo thả để di chuyển)">
+      <button type="button" class="class-pill ${isCustom ? 'custom-time-pill' : ''}" draggable="true"
+              style="background: ${color}; color: ${cp.text}; --pill-text: ${cp.text}; --pill-sub: ${cp.subText}; --pill-border: ${cp.border}; --pill-badge-bg: ${cp.badgeBg}; --pill-badge-text: ${cp.badgeText}; ${customVisualStyle}" 
+              data-rule="${o.rule.id}" data-date="${o.date}" data-slot="${o.slot}" data-time-mode="${o.timeMode || 'fpt'}" data-start-time="${esc(startStr)}" data-end-time="${esc(endStr)}" data-course-id="${esc(o.courseId || '')}" title="${esc(tipParts.join(' · '))} (Kéo thả để di chuyển)">
         <div class="title-row">
           <span class="subj-icon">🎓</span>
           <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(o.name)}</span>
         </div>
         <div class="details-row">
-          <span>${timeStr}</span>
+          <span>${isCustom ? '⏱ ' : ''}${timeStr}</span>
           <span>${o.room ? '📍 ' + esc(o.room) : ''}${o.lecturer ? (o.room ? ' · ' : '') + '👤 ' + esc(o.lecturer) : ''}</span>
-          ${o.code ? `<span class="code-badge">${esc(o.code)}</span>` : ''}
+          <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
+            ${o.code ? `<span class="code-badge">${esc(o.code)}</span>` : ''}
+            ${isCustom ? `<span class="custom-mode-badge">Tự chỉnh · ${o.durationMins}p</span>` : ''}
+            ${o.hasOverlap ? `<span class="overlap-warn-badge">⚠️ Trùng giờ</span>` : ''}
+          </div>
         </div>
       </button>
     `;
@@ -5633,11 +5862,14 @@ legend {
     const sub = subj(o.rule.sid) || subj(o.rule.courseId) || o.rule.detachedCourse || {};
     const color = normalizeHexColor(sub.color || o.color) || '#7c3aed';
     const cp = getContrastPaletteForBg(color);
-    const slotTime = DEFAULT_SLOTS[o.slot - 1];
+    const isCustom = o.timeMode === 'custom';
+    const slotTime = DEFAULT_SLOTS[o.slot - 1] || ['07:00', '08:30'];
+    const startStr = isCustom ? o.startTime : slotTime[0];
+    const endStr = isCustom ? o.endTime : slotTime[1];
     const attrs = interactive ? `data-rule="${o.rule.id}" data-date="${o.date}"` : '';
     const extraMeta = [
       o.room ? `📍 ${esc(o.room)}` : '📍 Chưa có phòng',
-      `Tiết ${o.slot}`,
+      isCustom ? `⏱ Giờ tự chỉnh (${o.durationMins}p)` : `Tiết ${o.slot}`,
       o.lecturer ? `👤 ${esc(o.lecturer)}` : '',
       o.notes ? `📝 ${esc(o.notes)}` : ''
     ].filter(Boolean).join(' · ');
@@ -5652,7 +5884,7 @@ legend {
           </span>
           <span class="agenda-item-sub">${extraMeta}</span>
         </div>
-        <div class="agenda-item-time">${slotTime[0]} – ${slotTime[1]}</div>
+        <div class="agenda-item-time">${startStr} – ${endStr}</div>
       </div>
     `;
   }
@@ -5664,11 +5896,7 @@ legend {
 
     days.forEach((d, i) => {
       const isToday = (d === today);
-      const dayClasses = [];
-      for (let s = 1; s <= 8; s++) {
-        const o = occAt(d, s);
-        if (o) dayClasses.push(o);
-      }
+      const dayClasses = occsOnDate(d);
 
       html += `
         <div class="agenda-day-card ${isToday ? 'is-today' : ''}">
@@ -5689,11 +5917,7 @@ legend {
   function renderDayView() {
     const today = todayKey();
     const wd = weekdayOf(today);
-    const dayClasses = [];
-    for (let s = 1; s <= 8; s++) {
-      const o = occAt(today, s);
-      if (o) dayClasses.push(o);
-    }
+    const dayClasses = occsOnDate(today);
 
     $('dayListContent').innerHTML = `
       <div class="agenda-day-card is-today">
@@ -5733,11 +5957,7 @@ legend {
       const isToday = k === today;
       const dayNum = Number(k.slice(8, 10));
 
-      const dayClasses = [];
-      for (let s = 1; s <= 8; s++) {
-        const occ = occAt(k, s);
-        if (occ) dayClasses.push(occ);
-      }
+      const dayClasses = occsOnDate(k);
       const dayExams = examsOnDate(k);
 
       let chipsHtml = '';
@@ -5748,7 +5968,7 @@ legend {
       dayClasses.slice(0, maxShown).forEach(o => {
         const bg = normalizeHexColor(o.color) || '#2563eb';
         const cp = getContrastPaletteForBg(bg);
-        const startT = DEFAULT_SLOTS[o.slot - 1] ? DEFAULT_SLOTS[o.slot - 1][0] : `T${o.slot}`;
+        const startT = o.timeMode === 'custom' ? o.startTime : (DEFAULT_SLOTS[o.slot - 1] ? DEFAULT_SLOTS[o.slot - 1][0] : `T${o.slot}`);
         chipsHtml += `<button type="button" class="month-chip" data-rule="${esc(o.rule.id)}" data-date="${k}" style="background:${bg}; color:${cp.text}; border-color:${cp.border};">${startT} ${esc(o.code || o.name)}</button>`;
       });
       if (dayClasses.length > maxShown) {
@@ -5809,14 +6029,14 @@ legend {
     // 1. Total Subjects
     $('dashSubjCount').textContent = appState.subjects.length;
 
-    // 2. Study hours this week (each slot ~ 1.5h)
-    let totalClassesWeek = 0;
+    // 2. Study hours this week (exact sum of durationMins across all sessions)
+    let totalStudyMinsWeek = 0;
     for (const d of days) {
-      for (let s = 1; s <= 8; s++) {
-        if (occAt(d, s)) totalClassesWeek++;
+      for (const o of occsOnDate(d)) {
+        totalStudyMinsWeek += (o.durationMins || 90);
       }
     }
-    $('dashStudyHours').textContent = `${(totalClassesWeek * 1.5).toFixed(1)}h`;
+    $('dashStudyHours').textContent = `${(totalStudyMinsWeek / 60).toFixed(1)}h`;
 
     // 3. Pending tasks
     const pendingTasks = appState.tasks.filter(t => !t.completed).length;
@@ -5829,26 +6049,22 @@ legend {
     const currentM = now.getMinutes();
     const currentMinTotal = currentH * 60 + currentM;
 
+    const todayClasses = occsOnDate(today);
     let nextClassFound = null;
-    let nextClassSlot = 0;
 
-    for (let s = 1; s <= 8; s++) {
-      const o = occAt(today, s);
-      if (o) {
-        const [startH, startM] = DEFAULT_SLOTS[s - 1][0].split(':').map(Number);
-        const slotStartMin = startH * 60 + startM;
-        if (slotStartMin >= currentMinTotal) {
-          nextClassFound = o;
-          nextClassSlot = s;
-          break;
-        }
+    for (const o of todayClasses) {
+      const slotStartMin = o.startMins ?? timeToMins((DEFAULT_SLOTS[o.slot - 1] || ['07:00'])[0]);
+      if (slotStartMin >= currentMinTotal) {
+        nextClassFound = o;
+        break;
       }
     }
 
     if (nextClassFound) {
-      $('dashNextClass').textContent = `${nextClassFound.name} (${DEFAULT_SLOTS[nextClassSlot - 1][0]})`;
-      const [startH, startM] = DEFAULT_SLOTS[nextClassSlot - 1][0].split(':').map(Number);
-      const diffMins = (startH * 60 + startM) - currentMinTotal;
+      const startLabel = nextClassFound.startTime || (DEFAULT_SLOTS[nextClassFound.slot - 1] || ['07:00'])[0];
+      $('dashNextClass').textContent = `${nextClassFound.name} (${startLabel})`;
+      const slotStartMin = nextClassFound.startMins ?? timeToMins(startLabel);
+      const diffMins = slotStartMin - currentMinTotal;
       $('dashNextCountdown').textContent = diffMins > 0 ? `Bắt đầu sau ${diffMins} phút` : 'Đang diễn ra!';
     } else {
       $('dashNextClass').textContent = 'Đã hết tiết hôm nay';
@@ -5856,11 +6072,6 @@ legend {
     }
 
     // 5. Render Today List on Dashboard
-    const todayClasses = [];
-    for (let s = 1; s <= 8; s++) {
-      const o = occAt(today, s);
-      if (o) todayClasses.push(o);
-    }
     if (todayClasses.length) {
       $('dashTodayList').innerHTML = todayClasses.map(o => renderAgendaItemCard(o, false)).join('');
     } else {
@@ -7873,8 +8084,26 @@ legend {
     const closeAddBtn = $('closeAddClassBtn');
     if (closeAddBtn) closeAddBtn.addEventListener('click', () => $('addClassModal').close());
     $('newDaysCheckboxGroup').addEventListener('change', updateSlotPickersGroup);
-    $('newCourseCode').addEventListener('input', syncAddModalColorFromExisting);
-    $('newCourseName').addEventListener('input', syncAddModalColorFromExisting);
+    $('newCourseCode').addEventListener('input', () => { syncAddModalColorFromExisting(); updateAddSchedulePreview(); });
+    $('newCourseName').addEventListener('input', () => { syncAddModalColorFromExisting(); updateAddSchedulePreview(); });
+    if ($('newCourseFrom')) $('newCourseFrom').addEventListener('change', updateAddSchedulePreview);
+    if ($('newCourseTo')) $('newCourseTo').addEventListener('change', updateAddSchedulePreview);
+    if ($('newCourseRoom')) $('newCourseRoom').addEventListener('input', updateAddSchedulePreview);
+    if ($('modeTimeFptBtn')) {
+      $('modeTimeFptBtn').addEventListener('click', () => setAddTimeMode('fpt'));
+    }
+    if ($('modeTimeCustomBtn')) {
+      $('modeTimeCustomBtn').addEventListener('click', () => setAddTimeMode('custom'));
+    }
+    if ($('editTimeModeSelect')) {
+      $('editTimeModeSelect').addEventListener('change', e => setEditTimeModeUI(e.target.value));
+    }
+    if ($('editCourseStartTime')) {
+      $('editCourseStartTime').addEventListener('input', updateEditCustomDurationUI);
+    }
+    if ($('editCourseEndTime')) {
+      $('editCourseEndTime').addEventListener('input', updateEditCustomDurationUI);
+    }
 
     if ($('modeExistingCourseBtn')) {
       $('modeExistingCourseBtn').addEventListener('click', () => setAddCourseMode('existing'));
@@ -9404,36 +9633,256 @@ legend {
   }
 
   // --- Handlers for Add Class ---
-  function updateSlotPickersGroup() {
+  let lastPrefilledSlotForAdd = 3;
+
+  function setAddTimeMode(mode) {
+    const effective = mode === 'custom' ? 'custom' : 'fpt';
+    if ($('addTimeModeInput')) $('addTimeModeInput').value = effective;
+    if ($('modeTimeFptBtn')) $('modeTimeFptBtn').classList.toggle('active', effective === 'fpt');
+    if ($('modeTimeCustomBtn')) $('modeTimeCustomBtn').classList.toggle('active', effective === 'custom');
+    if ($('addTimeModeHint')) {
+      $('addTimeModeHint').textContent = effective === 'custom'
+        ? 'Nhập chính xác Giờ bắt đầu và Giờ kết thúc (VD: 08:00 – 09:45 hoặc 18:00 – 19:30). Hệ thống giữ nguyên thời lượng thực tế, không tự làm tròn.'
+        : 'Chọn Tiết 1 đến Tiết 8 theo khung giờ chuẩn FPT (07:00–08:30 đến 19:30–21:00).';
+    }
+    if ($('syncSlotsLabelText')) {
+      $('syncSlotsLabelText').textContent = effective === 'custom'
+        ? 'Áp dụng cùng khung giờ cho mọi thứ đã chọn'
+        : 'Áp dụng cùng tiết cho mọi thứ đã chọn';
+    }
+    updateSlotPickersGroup();
+  }
+
+  function updateSlotPickersGroup(preferredSlot = null, preferredStart = '', preferredEnd = '') {
     const checkedDays = [...document.querySelectorAll('#newDaysCheckboxGroup input:checked')].map(i => +i.value);
     const container = $('newSlotConfigContainer');
     const group = $('newSlotPickersGroup');
     if (!checkedDays.length) {
       if (container) container.style.display = 'none';
       if (group) group.innerHTML = '';
+      updateAddSchedulePreview();
       return;
     }
     if (container) container.style.display = 'block';
 
-    const currentPrimarySlot = group.querySelector('select')?.value || '3';
-    group.innerHTML = checkedDays.map(w => `
-      <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-input); padding:6px 10px; border-radius:var(--radius-sm);">
-        <span style="font-weight:600; font-size:12.5px;">${DAYS_VN[w - 1]}:</span>
-        <select data-wd="${w}" style="font-size:12.5px; padding:4px 8px;">
-          ${DEFAULT_SLOTS.map((t, i) => `<option value="${i + 1}" ${i + 1 === +currentPrimarySlot ? 'selected' : ''}>Tiết ${i + 1} (${t[0]}–${t[1]})</option>`).join('')}
-        </select>
-      </div>
-    `).join('');
+    const timeMode = ($('addTimeModeInput') && $('addTimeModeInput').value === 'custom') ? 'custom' : 'fpt';
 
-    group.querySelectorAll('select').forEach(sel => {
-      sel.addEventListener('change', () => {
-        const syncCheck = $('syncSlotsCheckbox');
-        if (syncCheck && syncCheck.checked) {
-          const val = sel.value;
-          group.querySelectorAll('select').forEach(other => other.value = val);
-        }
-      });
+    // Capture existing values per weekday before re-rendering
+    const prevSlots = {};
+    const prevCustom = {};
+    group.querySelectorAll('select[data-wd]').forEach(sel => {
+      prevSlots[+sel.dataset.wd] = +sel.value;
     });
+    group.querySelectorAll('.custom-time-row[data-wd]').forEach(row => {
+      const w = +row.dataset.wd;
+      const st = row.querySelector('.custom-start-time')?.value || '';
+      const et = row.querySelector('.custom-end-time')?.value || '';
+      if (st && et) prevCustom[w] = { startTime: st, endTime: et };
+    });
+
+    const fallbackSlot = Number(preferredSlot || group.querySelector('select[data-wd]')?.value || lastPrefilledSlotForAdd || 3);
+    lastPrefilledSlotForAdd = fallbackSlot;
+    const defPair = DEFAULT_SLOTS[Math.max(0, Math.min(7, fallbackSlot - 1))] || ['08:00', '09:30'];
+    const fallbackStart = preferredStart || group.querySelector('.custom-start-time')?.value || defPair[0];
+    const fallbackEnd = preferredEnd || group.querySelector('.custom-end-time')?.value || defPair[1];
+
+    if (timeMode === 'fpt') {
+      group.innerHTML = checkedDays.map(w => {
+        const chosenSlot = prevSlots[w] || fallbackSlot;
+        return `
+          <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-input); padding:6px 10px; border-radius:var(--radius-sm);">
+            <span style="font-weight:600; font-size:12.5px;">${DAYS_VN[w - 1]}:</span>
+            <select data-wd="${w}" style="font-size:12.5px; padding:4px 8px;">
+              ${DEFAULT_SLOTS.map((t, i) => `<option value="${i + 1}" ${i + 1 === +chosenSlot ? 'selected' : ''}>Tiết ${i + 1} (${t[0]}–${t[1]})</option>`).join('')}
+            </select>
+          </div>
+        `;
+      }).join('');
+
+      group.querySelectorAll('select[data-wd]').forEach(sel => {
+        sel.addEventListener('change', () => {
+          lastPrefilledSlotForAdd = +sel.value;
+          const syncCheck = $('syncSlotsCheckbox');
+          if (syncCheck && syncCheck.checked) {
+            const val = sel.value;
+            group.querySelectorAll('select[data-wd]').forEach(other => { other.value = val; });
+          }
+          updateAddSchedulePreview();
+        });
+      });
+    } else {
+      group.innerHTML = checkedDays.map(w => {
+        const cur = prevCustom[w] || { startTime: fallbackStart, endTime: fallbackEnd };
+        const sMin = timeToMins(cur.startTime);
+        const eMin = timeToMins(cur.endTime);
+        const durValid = (sMin !== null && eMin !== null && eMin > sMin);
+        const durBadge = durValid ? `⏱ ${formatDurationVN(eMin - sMin)}` : '⚠️ Giờ kết thúc phải lớn hơn giờ bắt đầu';
+        const durColor = durValid ? 'var(--primary)' : 'var(--danger)';
+        return `
+          <div class="custom-time-row" data-wd="${w}" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:var(--bg-input); padding:8px 10px; border-radius:var(--radius-sm);">
+            <span style="font-weight:600; font-size:12.5px; min-width:65px;">${DAYS_VN[w - 1]}:</span>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <input type="time" class="custom-start-time" data-wd="${w}" value="${esc(cur.startTime)}" required style="font-size:12.5px; padding:4px 8px;">
+              <span style="font-weight:700; color:var(--text-muted);">→</span>
+              <input type="time" class="custom-end-time" data-wd="${w}" value="${esc(cur.endTime)}" required style="font-size:12.5px; padding:4px 8px;">
+              <span class="custom-duration-badge" data-wd="${w}" style="font-size:11.5px; font-weight:600; color:${durColor}; min-width:110px;">${durBadge}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const refreshCustomRowBadges = () => {
+        group.querySelectorAll('.custom-time-row[data-wd]').forEach(row => {
+          const st = row.querySelector('.custom-start-time')?.value || '';
+          const et = row.querySelector('.custom-end-time')?.value || '';
+          const badge = row.querySelector('.custom-duration-badge');
+          if (!badge) return;
+          const sM = timeToMins(st);
+          const eM = timeToMins(et);
+          if (sM !== null && eM !== null && eM > sM) {
+            badge.textContent = `⏱ ${formatDurationVN(eM - sM)}`;
+            badge.style.color = 'var(--primary)';
+          } else {
+            badge.textContent = '⚠️ Giờ kết thúc phải > giờ bắt đầu';
+            badge.style.color = 'var(--danger)';
+          }
+        });
+        updateAddSchedulePreview();
+      };
+
+      group.querySelectorAll('.custom-start-time').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const syncCheck = $('syncSlotsCheckbox');
+          if (syncCheck && syncCheck.checked) {
+            const val = inp.value;
+            group.querySelectorAll('.custom-start-time').forEach(other => { other.value = val; });
+          }
+          refreshCustomRowBadges();
+        });
+      });
+      group.querySelectorAll('.custom-end-time').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const syncCheck = $('syncSlotsCheckbox');
+          if (syncCheck && syncCheck.checked) {
+            const val = inp.value;
+            group.querySelectorAll('.custom-end-time').forEach(other => { other.value = val; });
+          }
+          refreshCustomRowBadges();
+        });
+      });
+    }
+
+    updateAddSchedulePreview();
+  }
+
+  function collectAddModalSlotPicks() {
+    const timeMode = ($('addTimeModeInput') && $('addTimeModeInput').value === 'custom') ? 'custom' : 'fpt';
+    const group = $('newSlotPickersGroup');
+    if (!group) return { timeMode, picks: [], error: '' };
+    if (timeMode === 'fpt') {
+      const picks = [...group.querySelectorAll('select[data-wd]')].map(s => ({
+        wd: +s.dataset.wd,
+        slot: +s.value,
+        timeMode: 'fpt',
+        startTime: (DEFAULT_SLOTS[+s.value - 1] || ['07:00'])[0],
+        endTime: (DEFAULT_SLOTS[+s.value - 1] || ['07:00', '08:30'])[1]
+      }));
+      return { timeMode, picks, error: '' };
+    }
+    const rows = [...group.querySelectorAll('.custom-time-row[data-wd]')];
+    const picks = [];
+    for (const row of rows) {
+      const wd = +row.dataset.wd;
+      const startTime = (row.querySelector('.custom-start-time')?.value || '').trim();
+      const endTime = (row.querySelector('.custom-end-time')?.value || '').trim();
+      const sMin = timeToMins(startTime);
+      const eMin = timeToMins(endTime);
+      if (sMin === null || eMin === null) {
+        return { timeMode, picks: [], error: `Vui lòng nhập đầy đủ giờ bắt đầu và giờ kết thúc cho ${DAYS_VN[wd - 1]}.` };
+      }
+      if (eMin <= sMin) {
+        return { timeMode, picks: [], error: `Giờ kết thúc (${endTime}) của ${DAYS_VN[wd - 1]} phải lớn hơn giờ bắt đầu (${startTime}).` };
+      }
+      picks.push({
+        wd,
+        slot: slotForStartTime(startTime),
+        timeMode: 'custom',
+        startTime,
+        endTime,
+        durationMins: eMin - sMin
+      });
+    }
+    return { timeMode, picks, error: '' };
+  }
+
+  function updateAddSchedulePreview() {
+    const box = $('addSchedulePreviewBox');
+    if (!box) return;
+    const name = ($('newCourseName') && $('newCourseName').value.trim()) || ($('newCourseCode') && $('newCourseCode').value.trim()) || 'Chưa chọn môn học';
+    const code = ($('newCourseCode') && $('newCourseCode').value.trim().toUpperCase()) || '';
+    const from = ($('newCourseFrom') && $('newCourseFrom').value) || '';
+    const to = ($('newCourseTo') && $('newCourseTo').value) || '';
+    const room = ($('newCourseRoom') && $('newCourseRoom').value.trim()) || '';
+    const { timeMode, picks, error } = collectAddModalSlotPicks();
+
+    if (error) {
+      box.innerHTML = `<div style="color:var(--danger); font-weight:600;">⚠️ ${esc(error)}</div>`;
+      return;
+    }
+    if (!picks.length) {
+      box.innerHTML = `<div style="color:var(--text-muted);">📋 Xem trước: Hãy chọn ít nhất một thứ trong tuần để xem trước lịch học.</div>`;
+      return;
+    }
+
+    const modeBadge = timeMode === 'custom'
+      ? `<span style="background:rgba(16,185,129,0.16); color:var(--success); padding:1px 7px; border-radius:999px; font-weight:700;">⏱ Thời gian tự điều chỉnh</span>`
+      : `<span style="background:rgba(139,92,246,0.16); color:var(--primary); padding:1px 7px; border-radius:999px; font-weight:700;">🏫 Tiết cố định FPT</span>`;
+
+    const daysDesc = picks.map(p => {
+      if (p.timeMode === 'custom') {
+        return `<b>${DAYS_VN[p.wd - 1]}</b>: ${p.startTime}–${p.endTime} (${formatDurationVN(p.durationMins)})`;
+      }
+      return `<b>${DAYS_VN[p.wd - 1]}</b>: Tiết ${p.slot} (${p.startTime}–${p.endTime})`;
+    }).join(' · ');
+
+    // Preview clashes if date range is valid
+    let clashHtml = '';
+    if (from && to && to >= from) {
+      const selectedCid = ($('selectedCourseId') && $('selectedCourseId').value) || '__preview__';
+      const clashHits = [];
+      for (const p of picks) {
+        const probe = {
+          id: '__preview_rule__',
+          sid: selectedCid,
+          courseId: selectedCid,
+          wd: p.wd,
+          slot: p.slot,
+          from,
+          to,
+          skip: [],
+          moved: {}
+        };
+        if (p.timeMode === 'custom') {
+          probe.timeMode = 'custom';
+          probe.startTime = p.startTime;
+          probe.endTime = p.endTime;
+        }
+        clashHits.push(...clashes(probe, from, to));
+      }
+      if (clashHits.length) {
+        clashHtml = `<div style="color:var(--warning); font-weight:600; margin-top:2px;">⚠️ Phát hiện ${clashHits.length} buổi trùng giờ (VD: ${esc(clashHits[0])})</div>`;
+      }
+    }
+
+    box.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+        <span>📋 <b>Xem trước lịch:</b> ${esc(name)}${code ? ' (' + esc(code) + ')' : ''}${room ? ' · 📍 ' + esc(room) : ''}</span>
+        ${modeBadge}
+      </div>
+      <div style="color:var(--text-muted);">🗓️ Áp dụng: <b>${from ? shown(from) : '--'}</b> → <b>${to ? shown(to) : '--'}</b></div>
+      <div>🕒 ${daysDesc}</div>
+      ${clashHtml}
+    `;
   }
 
   function populateExistingCourseSelect(preselectCourseId = '') {
@@ -9495,6 +9944,7 @@ legend {
     if ($('colorSyncNotice')) {
       $('colorSyncNotice').innerHTML = `🔒 <i>Đang liên kết với môn <b>${esc(sub.name)}</b> (${esc(sub.code || cid)}) — tự động điền tên, mã &amp; màu sắc.</i>`;
     }
+    updateAddSchedulePreview();
   }
 
   function setAddCourseMode(mode, preselectCourseId = '') {
@@ -9531,29 +9981,53 @@ legend {
       if ($('colorSyncNotice')) {
         $('colorSyncNotice').innerHTML = `✨ <i>Tự động gán màu chưa sử dụng (<b>${assigned.toUpperCase()}</b>). Sẽ tạo môn mới với định danh riêng.</i>`;
       }
+      updateAddSchedulePreview();
     }
   }
 
-  function openAddModal(preselectCourseId = '') {
+  function openAddModal(preselectCourseId = '', cellOpts = null) {
     const targetCourseId = typeof preselectCourseId === 'string' ? preselectCourseId : '';
+    const prefillDate = (cellOpts && cellOpts.prefillDate) ? String(cellOpts.prefillDate) : '';
+    const prefillSlot = (cellOpts && cellOpts.prefillSlot) ? Number(cellOpts.prefillSlot) : 0;
+    const prefillWd = prefillDate ? weekdayOf(prefillDate) : ((cellOpts && cellOpts.prefillWd) ? Number(cellOpts.prefillWd) : 0);
+    const prefillTimeMode = (cellOpts && cellOpts.timeMode === 'custom') ? 'custom' : 'fpt';
+
     $('addClassForm').reset();
     $('addClassError').textContent = '';
     $('subjectDatalist').innerHTML = appState.subjects.map(s => `<option value="${esc(s.name)}">`).join('');
 
     // Render 7 weekday checkboxes: Thứ 2 (1) to Chủ nhật (7)
-    $('newDaysCheckboxGroup').innerHTML = DAYS_VN.map((dayName, idx) => `
-      <label style="display:flex; align-items:center; gap:5px; font-size:12.5px; background:var(--bg-input); padding:6px 10px; border-radius:var(--radius-sm); cursor:pointer;">
-        <input type="checkbox" value="${idx + 1}" ${idx < 5 ? 'checked' : ''}> ${dayName}
-      </label>
-    `).join('');
+    // If opened by clicking an empty cell on the grid, pre-check ONLY that cell's weekday!
+    $('newDaysCheckboxGroup').innerHTML = DAYS_VN.map((dayName, idx) => {
+      const wdNum = idx + 1;
+      const isChecked = prefillWd ? (wdNum === prefillWd) : (idx < 5);
+      return `
+        <label style="display:flex; align-items:center; gap:5px; font-size:12.5px; background:var(--bg-input); padding:6px 10px; border-radius:var(--radius-sm); cursor:pointer;">
+          <input type="checkbox" value="${wdNum}" ${isChecked ? 'checked' : ''}> ${dayName}
+        </label>
+      `;
+    }).join('');
 
-    $('newCourseFrom').value = currentMonday || mondayKey(todayKey());
-    $('newCourseTo').value = addDays($('newCourseFrom').value, 7 * 7 - 3);
+    if (prefillDate) {
+      $('newCourseFrom').value = prefillDate;
+      $('newCourseTo').value = addDays(prefillDate, 7 * 7 - 3);
+    } else {
+      $('newCourseFrom').value = currentMonday || mondayKey(todayKey());
+      $('newCourseTo').value = addDays($('newCourseFrom').value, 7 * 7 - 3);
+    }
+
+    if ($('addTimeModeInput')) $('addTimeModeInput').value = prefillTimeMode;
+    if ($('modeTimeFptBtn')) $('modeTimeFptBtn').classList.toggle('active', prefillTimeMode === 'fpt');
+    if ($('modeTimeCustomBtn')) $('modeTimeCustomBtn').classList.toggle('active', prefillTimeMode === 'custom');
+
+    const slotToUse = (prefillSlot >= 1 && prefillSlot <= 8) ? prefillSlot : 3;
+    lastPrefilledSlotForAdd = slotToUse;
+    const slotPair = DEFAULT_SLOTS[slotToUse - 1] || ['07:00', '08:30'];
 
     const initialMode = (targetCourseId || appState.subjects.length > 0) ? 'existing' : 'new';
     setAddCourseMode(initialMode, targetCourseId);
 
-    updateSlotPickersGroup();
+    updateSlotPickersGroup(slotToUse, slotPair[0], slotPair[1]);
     $('addClassModal').showModal();
   }
 
@@ -9580,10 +10054,11 @@ legend {
     if (!to) { $('addClassError').textContent = 'Vui lòng chọn ngày kết thúc áp dụng.'; return; }
     if (to < from) { $('addClassError').textContent = 'Ngày kết thúc phải sau hoặc bằng ngày bắt đầu.'; return; }
 
-    const slotPicks = [...document.querySelectorAll('#newSlotPickersGroup select')].map(s => ({
-      wd: +s.dataset.wd,
-      slot: +s.value
-    }));
+    const { picks: slotPicks, error: pickError } = collectAddModalSlotPicks();
+    if (pickError) {
+      $('addClassError').textContent = pickError;
+      return;
+    }
 
     if (!slotPicks.length) {
       $('addClassError').textContent = 'Vui lòng chọn ít nhất một thứ trong tuần có lịch học.';
@@ -9621,27 +10096,35 @@ legend {
       }
     }
 
-    const candidateRules = slotPicks.map(p => ({
-      id: uid(),
-      sid: s.id,
-      courseId: s.courseId || s.id,
-      wd: p.wd,
-      slot: p.slot,
-      room: room || '',
-      lecturer: lecturer || '',
-      notes: notes || '',
-      from: from,
-      to: to,
-      skip: [],
-      moved: {}
-    }));
+    const candidateRules = slotPicks.map(p => {
+      const ruleObj = {
+        id: uid(),
+        sid: s.id,
+        courseId: s.courseId || s.id,
+        wd: p.wd,
+        slot: p.slot,
+        room: room || '',
+        lecturer: lecturer || '',
+        notes: notes || '',
+        from: from,
+        to: to,
+        skip: [],
+        moved: {}
+      };
+      if (p.timeMode === 'custom') {
+        ruleObj.timeMode = 'custom';
+        ruleObj.startTime = p.startTime;
+        ruleObj.endTime = p.endTime;
+      }
+      return ruleObj;
+    });
 
-    // Check slot clashes with OTHER courses + Exam overlaps
+    // Check slot / time clashes with OTHER courses + Exam overlaps
     const clashHits = [];
     for (const cand of candidateRules) {
       clashHits.push(...clashes(cand, from, to));
       for (const oc of occurrences(cand, from, to)) {
-        clashHits.push(...checkExamClashes(oc.date, oc.slot));
+        clashHits.push(...checkExamClashes(oc.date, oc.slot, oc.timeMode === 'custom' ? oc.startTime : '', oc.timeMode === 'custom' ? oc.endTime : ''));
       }
     }
     if (clashHits.length) {
@@ -9654,11 +10137,15 @@ legend {
 
     pushUndoSnapshot(`Thêm lịch "${name}"`);
 
-    // Chỉ xóa quy tắc của chính môn này nếu trùng cả Thứ, Tiết học VÀ giao khoảng ngày
+    // Chỉ xóa quy tắc của chính môn này nếu trùng cả Thứ, Tiết/Giờ học VÀ giao khoảng ngày
     appState.rules = appState.rules.filter(r => {
       const sameCourse = r.sid === s.id || r.courseId === s.courseId;
       if (!sameCourse) return true;
-      const sameSlotDay = slotPicks.some(p => p.wd === r.wd && p.slot === r.slot);
+      const sameSlotDay = slotPicks.some(p => (
+        (p.timeMode === 'custom' || r.timeMode === 'custom')
+          ? (p.wd === r.wd && p.timeMode === (r.timeMode || 'fpt') && p.startTime === r.startTime && p.endTime === r.endTime)
+          : (p.wd === r.wd && p.slot === r.slot)
+      ));
       if (!sameSlotDay) return true;
       const disjointDates = (r.to && r.to < from) || (r.from && r.from > to);
       return disjointDates;
@@ -9680,8 +10167,41 @@ legend {
   // --- Handlers for Edit Class ---
   function handleGridCellClick(e) {
     const btn = e.target.closest('.class-pill') || e.target.closest('.agenda-item');
-    if (!btn || !btn.dataset.rule) return;
-    openEditModal(btn.dataset.rule, btn.dataset.date);
+    if (btn && btn.dataset.rule) {
+      openEditModal(btn.dataset.rule, btn.dataset.date);
+      return;
+    }
+    const emptyCell = e.target.closest('.grid-cell[data-date][data-slot]');
+    if (!emptyCell) return;
+    if (emptyCell.querySelector('.class-pill')) return;
+    const clickedDate = emptyCell.dataset.date;
+    const clickedSlot = Number(emptyCell.dataset.slot || 0);
+    if (!clickedDate || !clickedSlot) return;
+    openAddModal('', { prefillDate: clickedDate, prefillSlot: clickedSlot });
+  }
+
+  function updateEditCustomDurationUI() {
+    const txtEl = $('editCustomDurationText');
+    if (!txtEl) return;
+    const st = ($('editCourseStartTime') && $('editCourseStartTime').value) || '';
+    const et = ($('editCourseEndTime') && $('editCourseEndTime').value) || '';
+    const sMin = timeToMins(st);
+    const eMin = timeToMins(et);
+    if (sMin !== null && eMin !== null && eMin > sMin) {
+      txtEl.textContent = `⏱ Thời lượng buổi học: ${formatDurationVN(eMin - sMin)} (${st} – ${et})`;
+      txtEl.style.color = 'var(--primary)';
+    } else {
+      txtEl.textContent = '⚠️ Giờ kết thúc phải lớn hơn giờ bắt đầu.';
+      txtEl.style.color = 'var(--danger)';
+    }
+  }
+
+  function setEditTimeModeUI(mode) {
+    const isCustom = (mode === 'custom');
+    if ($('editTimeModeSelect')) $('editTimeModeSelect').value = isCustom ? 'custom' : 'fpt';
+    if ($('editFptSlotWrap')) $('editFptSlotWrap').style.display = isCustom ? 'none' : 'block';
+    if ($('editCustomTimeWrap')) $('editCustomTimeWrap').style.display = isCustom ? 'block' : 'none';
+    if (isCustom) updateEditCustomDurationUI();
   }
 
   function updateDeleteButtonLabel(scope) {
@@ -9700,8 +10220,25 @@ legend {
     const r = appState.rules.find(x => x.id === rid);
     if (!r) return;
     const sub = subj(r.sid) || subj(r.courseId) || r.detachedCourse || {};
-    const o = occOn(r, d) || { slot: r.slot, room: r.room, name: sub.name, code: sub.code, lecturer: r.lecturer || sub.lecturer, notes: r.notes };
-    editingClass = { ruleId: rid, date: d, origSlot: o.slot };
+    const o = occOn(r, d) || {
+      slot: r.slot,
+      timeMode: r.timeMode === 'custom' ? 'custom' : 'fpt',
+      startTime: r.startTime || (DEFAULT_SLOTS[(r.slot || 1) - 1] || ['07:00'])[0],
+      endTime: r.endTime || (DEFAULT_SLOTS[(r.slot || 1) - 1] || ['07:00', '08:30'])[1],
+      room: r.room,
+      name: sub.name,
+      code: sub.code,
+      lecturer: r.lecturer || sub.lecturer,
+      notes: r.notes
+    };
+    editingClass = {
+      ruleId: rid,
+      date: d,
+      origSlot: o.slot,
+      origTimeMode: o.timeMode || 'fpt',
+      origStartTime: o.startTime || '',
+      origEndTime: o.endTime || ''
+    };
 
     $('editModalTitle').textContent = `${o.name || 'Môn học'} · ${DAYS_VN[r.wd - 1]}, ${shown(d)}`;
 
@@ -9731,6 +10268,11 @@ legend {
     $('editCourseSlot').innerHTML = DEFAULT_SLOTS.map((t, i) => `
       <option value="${i + 1}" ${i + 1 === o.slot ? 'selected' : ''}>Tiết ${i + 1} (${t[0]}–${t[1]})</option>
     `).join('');
+    const defSlotPair = DEFAULT_SLOTS[(o.slot || 1) - 1] || ['08:00', '09:30'];
+    if ($('editCourseStartTime')) $('editCourseStartTime').value = o.startTime || defSlotPair[0];
+    if ($('editCourseEndTime')) $('editCourseEndTime').value = o.endTime || defSlotPair[1];
+    setEditTimeModeUI(o.timeMode === 'custom' ? 'custom' : 'fpt');
+
     $('editCourseRoom').value = o.room || '';
     if ($('editCourseLecturer')) $('editCourseLecturer').value = o.lecturer || '';
     if ($('editCourseNotes')) $('editCourseNotes').value = o.notes || '';
@@ -9766,7 +10308,22 @@ legend {
     const reassignedSubj = pickedCourseId ? subj(pickedCourseId) : null;
     const currentSub = reassignedSubj || subj(r.sid) || subj(r.courseId) || r.detachedCourse || {};
     const isRealSubj = Boolean(reassignedSubj || subj(r.sid) || subj(r.courseId));
-    const slot = +$('editCourseSlot').value;
+    const editTimeMode = ($('editTimeModeSelect') && $('editTimeModeSelect').value === 'custom') ? 'custom' : 'fpt';
+    const customStartTime = ($('editCourseStartTime') && $('editCourseStartTime').value.trim()) || '';
+    const customEndTime = ($('editCourseEndTime') && $('editCourseEndTime').value.trim()) || '';
+    if (editTimeMode === 'custom') {
+      const sM = timeToMins(customStartTime);
+      const eM = timeToMins(customEndTime);
+      if (sM === null || eM === null) {
+        $('editClassError').textContent = 'Vui lòng nhập đầy đủ giờ bắt đầu và giờ kết thúc.';
+        return;
+      }
+      if (eM <= sM) {
+        $('editClassError').textContent = 'Giờ kết thúc phải lớn hơn giờ bắt đầu.';
+        return;
+      }
+    }
+    const slot = editTimeMode === 'custom' ? slotForStartTime(customStartTime) : (+$('editCourseSlot').value);
     const room = $('editCourseRoom').value.trim();
     const lecturer = $('editCourseLecturer') ? $('editCourseLecturer').value.trim() : (r.lecturer || '');
     const notes = $('editCourseNotes') ? $('editCourseNotes').value.trim() : (r.notes || '');
@@ -9788,12 +10345,18 @@ legend {
     // Clash & exam overlap verification BEFORE mutating state
     const checkDate = isCrossDayMove ? moveTargetDate : date;
     const checkList = [];
-    if (isCrossDayMove || slot !== editingClass.origSlot) {
-      const exOcc = occAt(checkDate, slot);
-      if (exOcc && (exOcc.rule.id !== r.id || isCrossDayMove)) {
-        checkList.push(`${shown(checkDate)} · Tiết ${slot}: ${exOcc.name}`);
+    const timeChanged = (editTimeMode !== editingClass.origTimeMode) ||
+      (editTimeMode === 'custom' && (customStartTime !== editingClass.origStartTime || customEndTime !== editingClass.origEndTime));
+    if (isCrossDayMove || slot !== editingClass.origSlot || timeChanged) {
+      const effStartMin = editTimeMode === 'custom' ? timeToMins(customStartTime) : timeToMins((DEFAULT_SLOTS[slot - 1] || ['07:00'])[0]);
+      const effEndMin = editTimeMode === 'custom' ? timeToMins(customEndTime) : timeToMins((DEFAULT_SLOTS[slot - 1] || ['07:00', '08:30'])[1]);
+      for (const otherOcc of occsOnDate(checkDate)) {
+        if (otherOcc.rule.id === r.id && !isCrossDayMove) continue;
+        if (effStartMin < otherOcc.endMins && otherOcc.startMins < effEndMin) {
+          checkList.push(`${shown(checkDate)} · ${otherOcc.startTime}–${otherOcc.endTime}: ${otherOcc.name}`);
+        }
       }
-      checkList.push(...checkExamClashes(checkDate, slot));
+      checkList.push(...checkExamClashes(checkDate, slot, editTimeMode === 'custom' ? customStartTime : '', editTimeMode === 'custom' ? customEndTime : ''));
     }
     if (scope === 'after' || scope === 'all') {
       const candProbe = {
@@ -9804,6 +10367,15 @@ legend {
         from: newFrom || r.from || checkDate,
         to: newTo || r.to || addDays(checkDate, 90)
       };
+      if (editTimeMode === 'custom') {
+        candProbe.timeMode = 'custom';
+        candProbe.startTime = customStartTime;
+        candProbe.endTime = customEndTime;
+      } else {
+        delete candProbe.timeMode;
+        delete candProbe.startTime;
+        delete candProbe.endTime;
+      }
       const rangeStart = scope === 'after' ? checkDate : (candProbe.from || checkDate);
       const rangeEnd = candProbe.to || addDays(rangeStart, 90);
       for (const msg of clashes(candProbe, rangeStart, rangeEnd, [r.id])) {
@@ -9865,6 +10437,11 @@ legend {
           moved: {},
           src: isCrossDayMove ? 'move' : 'reassign'
         };
+        if (editTimeMode === 'custom') {
+          movedRule.timeMode = 'custom';
+          movedRule.startTime = customStartTime;
+          movedRule.endTime = customEndTime;
+        }
         if (name !== (sub.name || '')) movedRule.name = name;
         if (code !== (sub.code || '')) movedRule.code = code;
         if (!isRealSubj && r.detachedCourse) {
@@ -9886,6 +10463,19 @@ legend {
           if (slot === r.slot) delete entry.slot;
           else entry.slot = slot;
         }
+        if (editTimeMode === 'custom') {
+          entry.timeMode = 'custom';
+          entry.startTime = customStartTime;
+          entry.endTime = customEndTime;
+        } else if ((r.timeMode || '') === 'custom') {
+          entry.timeMode = 'fpt';
+          delete entry.startTime;
+          delete entry.endTime;
+        } else {
+          delete entry.timeMode;
+          delete entry.startTime;
+          delete entry.endTime;
+        }
         if (room !== baseRoom) entry.room = room;
         if (lecturer !== baseLecturer) entry.lecturer = lecturer;
         if (notes !== baseNotes) entry.notes = notes;
@@ -9902,6 +10492,15 @@ legend {
         r.room = room;
         r.lecturer = lecturer;
         r.notes = notes;
+        if (editTimeMode === 'custom') {
+          r.timeMode = 'custom';
+          r.startTime = customStartTime;
+          r.endTime = customEndTime;
+        } else {
+          delete r.timeMode;
+          delete r.startTime;
+          delete r.endTime;
+        }
         if (r.moved) {
           Object.keys(r.moved).forEach(k => { if (k >= date) delete r.moved[k]; });
         }
@@ -9917,7 +10516,7 @@ legend {
         if (r.skip) {
           r.skip = r.skip.filter(k => k <= prevDate);
         }
-        appState.rules.push({
+        const splitRule = {
           id: uid(),
           sid: r.sid,
           courseId: r.courseId || r.sid,
@@ -9930,7 +10529,13 @@ legend {
           to: origTo,
           skip: [],
           moved: {}
-        });
+        };
+        if (editTimeMode === 'custom') {
+          splitRule.timeMode = 'custom';
+          splitRule.startTime = customStartTime;
+          splitRule.endTime = customEndTime;
+        }
+        appState.rules.push(splitRule);
       }
       sub.name = name;
       if (code) sub.code = code;
@@ -9946,6 +10551,15 @@ legend {
         x.lecturer = lecturer;
         x.notes = notes;
         x.moved = {};
+        if (editTimeMode === 'custom') {
+          x.timeMode = 'custom';
+          x.startTime = customStartTime;
+          x.endTime = customEndTime;
+        } else {
+          delete x.timeMode;
+          delete x.startTime;
+          delete x.endTime;
+        }
         if (newFrom) x.from = newFrom;
         if (newTo) x.to = newTo;
       });

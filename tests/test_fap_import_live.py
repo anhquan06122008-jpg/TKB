@@ -62,6 +62,35 @@ class TestCleanManualTimetableAndRecurrence(unittest.TestCase):
         self.assertEqual(add_days_iso("2026-12-31", 1), "2027-01-01")
         self.assertEqual(monday_key_iso("2027-01-01"), "2026-12-28")
 
+    def test_time_modes_slot_labels_and_empty_cell_click_present(self):
+        # Phần 3: Left column .time-slot-label displays ONLY Tiết 1..8 (no <small>${slotTime[0]}–${slotTime[1]}</small>)
+        self.assertNotIn("<small>${slotTime[0]}–${slotTime[1]}</small>", self.html)
+        self.assertIn("<span>Tiết ${slot}</span>", self.html)
+        # Phần 4 & 7: Two independent time modes (FPT Fixed & Custom Time) + Live Preview in Add & Edit modals
+        for marker in [
+            'id="addTimeModeInput"',
+            'id="modeTimeFptBtn"',
+            'id="modeTimeCustomBtn"',
+            'id="addSchedulePreviewBox"',
+            'id="editTimeModeSelect"',
+            'id="editFptSlotWrap"',
+            'id="editCustomTimeWrap"',
+            'id="editCourseStartTime"',
+            'id="editCourseEndTime"',
+            'id="editCustomDurationText"',
+            "function setAddTimeMode(",
+            "function collectAddModalSlotPicks(",
+            "function updateAddSchedulePreview(",
+            "function slotForStartTime(",
+            "function formatDurationVN(",
+            "function occsOnDate(",
+            # Phần 6: Click empty grid cell to open Add Modal pre-filled with date, weekday, and slot
+            "const emptyCell = e.target.closest('.grid-cell[data-date][data-slot]');",
+            "openAddModal('', { prefillDate: clickedDate, prefillSlot: clickedSlot });",
+        ]:
+            self.assertIn(marker, self.html, f"Missing required marker: {marker}")
+
+
 
 if __name__ == "__main__":
     unittest.main()

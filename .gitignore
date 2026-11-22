@@ -20,4 +20,6 @@ Desktop.ini
 # Backups
 *.bak
 *.bak.*
+backups/
+
 

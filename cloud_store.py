@@ -481,6 +481,9 @@ class CloudStore:
         self.sqlite.ensure_column("sessions", "user_agent", "TEXT DEFAULT ''")
         self.sqlite.ensure_column("sessions", "last_seen_at", "TEXT")
         self.sqlite.ensure_column("schedules", "migrated_v4_at", "TEXT")
+        self.sqlite.ensure_column("schedule_rules", "time_mode", "TEXT DEFAULT ''")
+        self.sqlite.ensure_column("schedule_rules", "start_time", "TEXT DEFAULT ''")
+        self.sqlite.ensure_column("schedule_rules", "end_time", "TEXT DEFAULT ''")
 
         # Auto-migrate any existing unmigrated v3 schedules safely
         self.migrate_legacy_v3_to_v4(create_file_backup=True)
@@ -607,6 +610,12 @@ class CloudStore:
             out["detachedColor"] = row["detached_color"]
         if detached_raw:
             out["detachedCourse"] = detached_raw
+        if row.get("time_mode") == "custom" or (row.get("start_time") and row.get("end_time")):
+            out["timeMode"] = "custom"
+            if row.get("start_time"):
+                out["startTime"] = row["start_time"]
+            if row.get("end_time"):
+                out["endTime"] = row["end_time"]
         return out
 
     @staticmethod
@@ -958,6 +967,9 @@ class CloudStore:
                 "src": r.get("src", ""),
                 "detached_color": r.get("detachedColor", ""),
                 "detached_course_json": json.dumps(r["detachedCourse"], ensure_ascii=False) if r.get("detachedCourse") else None,
+                "time_mode": "custom" if r.get("timeMode") == "custom" else "",
+                "start_time": str(r.get("startTime") or "") if r.get("timeMode") == "custom" else "",
+                "end_time": str(r.get("endTime") or "") if r.get("timeMode") == "custom" else "",
                 "version": ver,
                 "field_versions_json": json.dumps(fv, ensure_ascii=False),
                 "last_device_id": mark_origin,
@@ -1283,6 +1295,9 @@ class CloudStore:
                 "src": str(obj.get("src") or "")[:30],
                 "detached_color": str(obj.get("detachedColor") or "")[:16],
                 "detached_course_json": json.dumps(obj["detachedCourse"], ensure_ascii=False) if obj.get("detachedCourse") else None,
+                "time_mode": "custom" if obj.get("timeMode") == "custom" else "",
+                "start_time": str(obj.get("startTime") or "")[:10] if obj.get("timeMode") == "custom" else "",
+                "end_time": str(obj.get("endTime") or "")[:10] if obj.get("timeMode") == "custom" else "",
                 "version": version,
                 "field_versions_json": fv_str,
                 "last_device_id": device_id,
