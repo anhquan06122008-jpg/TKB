@@ -4,122 +4,188 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#090a0f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="QLHT">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <title>QLHT — Hệ Thống Quản Lý Thời Khóa Biểu & Học Tập</title>
 <!-- OCR Engine CDN (Client-side only, optional for image scanning) -->
 <script defer src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 <style>
 /* ==========================================================================
-   CSS VARIABLES & MODERN SLATE/NAVY THEME (EduMate Style)
+   QLHT DESIGN SYSTEM — PRECISION ACADEMIC OPERATIONS WORKSPACE
+   Three-Layer Tokens (Primitive -> Semantic -> Component) · Operate Mode
    ========================================================================== */
 :root {
-  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-full: 9999px;
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.15), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
-  --shadow-glow: 0 0 20px rgba(124, 58, 237, 0.35);
+  /* Typography */
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Light Theme Defaults */
-  --bg-main: #f8fafc;
-  --bg-sidebar: #ffffff;
+  /* Geometry & Motion */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-full: 9999px;
+  --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Light Mode — Warm Alabaster & Crisp Graphite */
+  --bg-main: #f6f7f9;
+  --bg-sidebar: #fbfbfc;
   --bg-card: #ffffff;
-  --bg-hover: #f1f5f9;
-  --bg-input: #f8fafc;
-  --border: #e2e8f0;
-  --border-light: #f1f5f9;
-  --text-main: #0f172a;
-  --text-muted: #64748b;
+  --bg-elevated: #ffffff;
+  --bg-hover: #f0f2f5;
+  --bg-input: #f8f9fb;
+  --border: #dcdfe6;
+  --border-light: #eaecef;
+  --border-strong: #c5cbd6;
+  --text-main: #111827;
+  --text-muted: #4b5563;
+  --text-subtle: #6b7280;
   --text-inverse: #ffffff;
-  
-  --primary: #7c3aed;
-  --primary-hover: #6d28d9;
-  --primary-light: #ede9fe;
-  --accent: #6366f1;
-  --accent-glow: rgba(99, 102, 241, 0.2);
-  --success: #10b981;
-  --success-bg: #d1fae5;
-  --warning: #f59e0b;
-  --warning-bg: #fef3c7;
-  --danger: #ef4444;
-  --danger-bg: #fee2e2;
-  --grid-line: #e2e8f0;
-  --time-col: #64748b;
+
+  /* Single Disciplined Cobalt Accent */
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
+  --primary-light: rgba(29, 78, 216, 0.09);
+  --primary-ring: rgba(29, 78, 216, 0.22);
+  --accent: #2563eb;
+  --accent-glow: rgba(37, 99, 235, 0.14);
+
+  /* Semantic Status */
+  --success: #059669;
+  --success-bg: rgba(5, 150, 105, 0.10);
+  --warning: #d97706;
+  --warning-bg: rgba(217, 119, 6, 0.11);
+  --danger: #dc2626;
+  --danger-bg: rgba(220, 38, 38, 0.10);
+  --grid-line: #eaecef;
+  --time-col: #6b7280;
+
+  /* Soft Structural Elevation (No colored glows) */
+  --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.05);
+  --shadow-md: 0 4px 12px rgba(17, 24, 39, 0.07);
+  --shadow-lg: 0 18px 40px rgba(17, 24, 39, 0.14);
 }
 
 [data-theme="dark"], body.dark-mode {
-  --bg-main: #0b0f19;
-  --bg-sidebar: #111726;
-  --bg-card: #161e31;
-  --bg-hover: #1f2a42;
-  --bg-input: #0f1523;
-  --border: #232e48;
-  --border-light: #1b2438;
-  --text-main: #f1f5f9;
-  --text-muted: #94a3b8;
+  /* Dark Mode — Precision Graphite & Carbon Surface Hierarchy */
+  --bg-main: #090a0f;
+  --bg-sidebar: #0d1017;
+  --bg-card: #121620;
+  --bg-elevated: #171c28;
+  --bg-hover: #1c2232;
+  --bg-input: #151924;
+  --border: rgba(255, 255, 255, 0.10);
+  --border-light: rgba(255, 255, 255, 0.06);
+  --border-strong: rgba(255, 255, 255, 0.17);
+  --text-main: #f3f5f8;
+  --text-muted: #9ca6b8;
+  --text-subtle: #6c7689;
   --text-inverse: #ffffff;
 
-  --primary: #7c3aed;
-  --primary-hover: #8b5cf6;
-  --primary-light: rgba(124, 58, 237, 0.25);
-  --accent: #6366f1;
-  --accent-glow: rgba(99, 102, 241, 0.3);
+  --primary: #3b82f6;
+  --primary-hover: #2563eb;
+  --primary-light: rgba(59, 130, 246, 0.14);
+  --primary-ring: rgba(59, 130, 246, 0.28);
+  --accent: #3b82f6;
+  --accent-glow: rgba(59, 130, 246, 0.16);
+
   --success: #10b981;
-  --success-bg: rgba(16, 185, 129, 0.2);
+  --success-bg: rgba(16, 185, 129, 0.13);
   --warning: #f59e0b;
-  --warning-bg: rgba(245, 158, 11, 0.2);
+  --warning-bg: rgba(245, 158, 11, 0.14);
   --danger: #ef4444;
-  --danger-bg: rgba(239, 68, 68, 0.2);
-  --grid-line: #1c263c;
-  --time-col: #8292ab;
+  --danger-bg: rgba(239, 68, 68, 0.14);
+  --grid-line: rgba(255, 255, 255, 0.06);
+  --time-col: #7e889c;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.38);
+  --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.62);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg-main: #0b0f19;
-    --bg-sidebar: #111726;
-    --bg-card: #161e31;
-    --bg-hover: #1f2a42;
-    --bg-input: #0f1523;
-    --border: #232e48;
-    --border-light: #1b2438;
-    --text-main: #f1f5f9;
-    --text-muted: #94a3b8;
-    --text-inverse: #ffffff;
-    --primary: #7c3aed;
-    --primary-hover: #8b5cf6;
-    --primary-light: rgba(124, 58, 237, 0.25);
-    --grid-line: #1c263c;
-    --time-col: #8292ab;
+    --bg-main: #090a0f;
+    --bg-sidebar: #0d1017;
+    --bg-card: #121620;
+    --bg-elevated: #171c28;
+    --bg-hover: #1c2232;
+    --bg-input: #151924;
+    --border: rgba(255, 255, 255, 0.10);
+    --border-light: rgba(255, 255, 255, 0.06);
+    --border-strong: rgba(255, 255, 255, 0.17);
+    --text-main: #f3f5f8;
+    --text-muted: #9ca6b8;
+    --text-subtle: #6c7689;
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --primary-light: rgba(59, 130, 246, 0.14);
+    --grid-line: rgba(255, 255, 255, 0.06);
+    --time-col: #7e889c;
   }
 }
 
 /* ==========================================================================
-   BASE RESET & UNIFIED LAYOUT
+   BASE RESET, ACCESSIBILITY & BROWSER SURFACES
    ========================================================================== */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body {
   height: 100%;
   width: 100%;
-  overflow: hidden; /* App manages internal scrollbars, eliminating body overflow */
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 body {
   font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
   background-color: var(--bg-main);
   color: var(--text-main);
-  transition: background-color 0.2s ease, color 0.2s ease;
+  caret-color: var(--primary);
+}
+::selection {
+  background: var(--primary-light);
+  color: var(--text-main);
+}
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
 
-/* App Shell: Single root container */
+/* Uniform 1.75px Stroke SVG Iconography */
+.ui-svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  display: inline-block;
+  vertical-align: middle;
+}
+.ui-svg.sm { width: 14px; height: 14px; }
+.ui-svg.lg { width: 18px; height: 18px; }
+.tabular-num { font-variant-numeric: tabular-nums; }
+.mono-data { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* App Shell */
 #app {
   display: flex;
   width: 100vw;
@@ -129,142 +195,159 @@ body {
 }
 
 /* ==========================================================================
-   SIDEBAR NAVIGATION (EduMate reference design)
+   SIDEBAR NAVIGATION (Compact Precision Rail)
    ========================================================================== */
 .sidebar {
-  width: 250px;
-  min-width: 250px;
+  width: 236px;
+  min-width: 236px;
   height: 100vh;
   background-color: var(--bg-sidebar);
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  padding: 20px 14px;
+  padding: 14px 10px 12px;
   flex-shrink: 0;
   z-index: 40;
   overflow-y: auto;
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.2s var(--ease-ui);
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding-bottom: 24px;
+  gap: 10px;
+  padding: 4px 8px 14px;
   border-bottom: 1px solid var(--border-light);
-  margin-bottom: 20px;
+  margin-bottom: 12px;
 }
 .brand-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: var(--radius-md);
-  background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--primary);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
-  font-size: 22px;
-  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+  color: #ffffff;
+  flex-shrink: 0;
 }
 .brand-text h1 {
-  font-size: 19px;
+  font-size: 15px;
   font-weight: 700;
-  color: var(--primary);
-  letter-spacing: -0.3px;
-  line-height: 1.2;
+  color: var(--text-main);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 .brand-text span {
   font-size: 11px;
-  color: var(--text-muted);
+  color: var(--text-subtle);
   font-weight: 500;
+  display: block;
 }
 
 .nav-menu {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
   flex: 1;
+}
+.nav-section-divider {
+  height: 1px;
+  background: var(--border-light);
+  margin: 8px 6px;
 }
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  border-radius: var(--radius-md);
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
-  border: none;
+  border: 1px solid transparent;
   background: transparent;
   width: 100%;
   text-align: left;
-  transition: all 0.2s ease;
+  transition: background-color 0.14s var(--ease-ui), color 0.14s var(--ease-ui), border-color 0.14s var(--ease-ui);
 }
 .nav-item:hover {
   background-color: var(--bg-hover);
   color: var(--text-main);
 }
 .nav-item.active {
-  background: linear-gradient(135deg, #7c3aed 0%, #6366f1 100%);
-  color: #ffffff;
+  background-color: var(--primary-light);
+  border-color: rgba(59, 130, 246, 0.24);
+  color: var(--primary);
   font-weight: 600;
-  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35);
 }
 .nav-item .icon {
-  font-size: 18px;
-  width: 22px;
+  width: 18px;
+  height: 18px;
   display: inline-flex;
+  align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+  opacity: 0.85;
 }
+.nav-item.active .icon { opacity: 1; }
 .nav-item .badge {
   margin-left: auto;
   font-size: 11px;
-  padding: 2px 7px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 6px;
   border-radius: var(--radius-full);
   background: var(--bg-hover);
   color: var(--text-muted);
+  border: 1px solid var(--border-light);
 }
 .nav-item.active .badge {
-  background: rgba(255, 255, 255, 0.25);
+  background: var(--primary);
   color: #ffffff;
+  border-color: transparent;
+}
+
+/* Account Card in Sidebar */
+#userProfileCard {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  margin-bottom: 8px;
 }
 
 .sidebar-footer {
-  margin-top: auto;
-  padding-top: 16px;
+  padding-top: 8px;
   border-top: 1px solid var(--border-light);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 .theme-toggle-btn {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 14px;
-  border-radius: var(--radius-md);
-  background: var(--bg-card);
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background: transparent;
   border: 1px solid var(--border);
-  color: var(--text-main);
+  color: var(--text-muted);
   cursor: pointer;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
-  transition: all 0.2s;
+  transition: background-color 0.14s, color 0.14s, border-color 0.14s;
 }
 .theme-toggle-btn:hover {
-  border-color: var(--primary);
+  background: var(--bg-hover);
+  color: var(--text-main);
+  border-color: var(--border-strong);
 }
 
 /* ==========================================================================
-   UNIFIED MAIN CONTENT ARCHITECTURE (One Page · One Layout · One Design)
-   APP SHELL
-   ├── SIDEBAR
-   └── MAIN CONTENT
-       ├── PAGE HEADER
-       ├── TIMETABLE TOOLBAR
-       └── TIMETABLE GRID
+   MAIN CONTENT SHELL (Compact Header + Single-Strip Toolbar + Grid)
    ========================================================================== */
 .main-wrapper {
   flex: 1;
@@ -276,76 +359,84 @@ body {
   background-color: var(--bg-main);
 }
 
-/* 1. Page Header (Tier 1) */
+/* 1. Page Header (52px compact operational bar) */
 .app-header {
   background-color: var(--bg-sidebar);
   border-bottom: 1px solid var(--border);
-  padding: 10px 20px;
+  padding: 0 18px;
+  height: 52px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
   flex-shrink: 0;
   z-index: 30;
 }
 .header-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  min-width: 0;
 }
 .page-title-group {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 .page-title-group h2 {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--text-main);
   margin: 0;
-  letter-spacing: -0.2px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 .sub-title-badge {
   font-size: 11px;
   padding: 2px 8px;
   border-radius: var(--radius-full);
-  background: var(--bg-card);
+  background: var(--bg-input);
   border: 1px solid var(--border);
   color: var(--text-muted);
   font-weight: 500;
+  white-space: nowrap;
 }
 .header-right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  flex-shrink: 0;
 }
 .mobile-menu-btn {
   display: none;
   background: transparent;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 6px 10px;
+  padding: 6px 8px;
   color: var(--text-main);
-  font-size: 16px;
   cursor: pointer;
+  align-items: center;
+  justify-content: center;
 }
 
-/* 2. Timetable Toolbar (Tier 2: Dedicated control strip directly above grid) */
+/* 2. Timetable Toolbar (44px crisp operational strip) */
 .timetable-toolbar {
   background-color: var(--bg-card);
   border-bottom: 1px solid var(--border);
-  padding: 8px 20px;
+  padding: 6px 18px;
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   flex-shrink: 0;
   flex-wrap: wrap;
 }
 .toolbar-left {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 .week-nav-bar {
@@ -357,104 +448,122 @@ body {
 .toolbar-right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
+/* Unified Button Vocabulary (No gradients, crisp 1px borders) */
 .btn-pill {
-  padding: 6px 13px;
-  border-radius: var(--radius-full);
+  padding: 5px 11px;
+  height: 30px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-card);
   color: var(--text-main);
+  font-family: inherit;
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  transition: all 0.15s ease;
+  gap: 5px;
+  transition: background-color 0.14s var(--ease-ui), border-color 0.14s var(--ease-ui), color 0.14s var(--ease-ui);
   white-space: nowrap;
 }
-.btn-pill:hover {
+.btn-pill:hover:not(:disabled) {
   background-color: var(--bg-hover);
-  border-color: var(--primary);
+  border-color: var(--border-strong);
+}
+.btn-pill:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 .btn-pill.primary {
-  background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
-  color: #fff;
-  border-color: transparent;
-  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.3);
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+  font-weight: 600;
 }
-.btn-pill.primary:hover {
-  filter: brightness(1.1);
+.btn-pill.primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
 }
 
 .week-indicator {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
   padding: 0 4px;
 }
 .week-indicator .relative-label {
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 11.5px;
+  font-weight: 700;
   color: var(--primary);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.02em;
   white-space: nowrap;
 }
 .week-indicator .date-range {
-  font-size: 12px;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  font-weight: 500;
   color: var(--text-muted);
   white-space: nowrap;
 }
 
 .search-box {
   position: relative;
-  width: 200px;
+  width: 210px;
 }
 .search-box input {
   width: 100%;
-  padding: 6px 12px 6px 30px;
-  border-radius: var(--radius-full);
+  height: 30px;
+  padding: 0 10px 0 30px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-input);
   color: var(--text-main);
+  font-family: inherit;
   font-size: 12.5px;
   outline: none;
-  transition: border-color 0.2s;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 .search-box input:focus {
   border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-ring);
 }
 .search-box .search-icon {
   position: absolute;
   left: 9px;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--text-muted);
-  font-size: 13px;
+  color: var(--text-subtle);
+  display: inline-flex;
+  pointer-events: none;
 }
 
 .view-mode-toggle {
-  display: flex;
+  display: inline-flex;
   background: var(--bg-input);
   padding: 2px;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
+  gap: 2px;
 }
 .view-mode-btn {
-  padding: 5px 11px;
-  border-radius: var(--radius-full);
+  padding: 3px 10px;
+  height: 24px;
+  border-radius: var(--radius-xs);
   border: none;
   background: transparent;
   color: var(--text-muted);
+  font-family: inherit;
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: background-color 0.14s, color 0.14s;
 }
+.view-mode-btn:hover { color: var(--text-main); }
 .view-mode-btn.active {
   background: var(--bg-card);
   color: var(--text-main);
@@ -463,21 +572,19 @@ body {
 }
 
 /* ==========================================================================
-   VIEW CONTAINERS & SEAMLESS GRID (Tier 3)
+   VIEW CONTAINERS & SEAMLESS SCHEDULE GRID
    ========================================================================== */
 .view-container {
   display: none;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 20px 24px;
+  padding: 20px 24px 40px;
 }
 .view-container.active {
   display: flex;
   flex-direction: column;
 }
-
-/* Schedule View: Zero gap between toolbar and grid */
 #scheduleView.view-container {
   padding: 0 !important;
   overflow: hidden;
@@ -500,29 +607,22 @@ body {
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
-  padding: 16px 20px 100px 20px;
-  background: var(--bg-card);
+  padding: 18px 22px 80px;
+  background: var(--bg-main);
   scrollbar-width: thin;
-  scrollbar-color: #475569 var(--bg-sidebar);
+  scrollbar-color: var(--border-strong) transparent;
 }
-#agendaDisplayWrap::-webkit-scrollbar, #dayDisplayWrap::-webkit-scrollbar {
-  width: 8px;
-}
-#agendaDisplayWrap::-webkit-scrollbar-track, #dayDisplayWrap::-webkit-scrollbar-track {
-  background: var(--bg-sidebar);
-}
+#agendaDisplayWrap::-webkit-scrollbar, #dayDisplayWrap::-webkit-scrollbar { width: 7px; }
+#agendaDisplayWrap::-webkit-scrollbar-track, #dayDisplayWrap::-webkit-scrollbar-track { background: transparent; }
 #agendaDisplayWrap::-webkit-scrollbar-thumb, #dayDisplayWrap::-webkit-scrollbar-thumb {
-  background: #475569;
+  background: var(--border-strong);
   border-radius: 4px;
 }
-#agendaDisplayWrap::-webkit-scrollbar-thumb:hover, #dayDisplayWrap::-webkit-scrollbar-thumb:hover {
-  background: #64748b;
-}
 
-/* Days Header (Fixed at top of schedule view) */
+/* Days Header (Fixed above grid, refined Today indicator) */
 .schedule-header {
   display: grid;
-  grid-template-columns: 80px repeat(7, 1fr);
+  grid-template-columns: 68px repeat(7, 1fr);
   background: var(--bg-sidebar);
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
@@ -532,49 +632,61 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-muted);
-  font-size: 17px;
+  color: var(--text-subtle);
   border-right: 1px solid var(--border);
 }
 .day-header-cell {
-  padding: 10px 6px;
+  padding: 7px 6px;
   text-align: center;
   border-right: 1px solid var(--border-light);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  transition: background-color 0.2s;
+  gap: 3px;
+  position: relative;
+  transition: background-color 0.15s;
 }
-.day-header-cell:last-child {
-  border-right: none;
-}
+.day-header-cell:last-child { border-right: none; }
 .day-header-cell .day-name {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 500;
   color: var(--text-muted);
+  letter-spacing: 0.01em;
 }
 .day-header-cell .day-number {
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--text-main);
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
-/* Today highlighted pill */
+/* Editorial Precision Today Column Header (No blinding white block) */
 .day-header-cell.today {
-  background: #ffffff !important;
-  color: #5b21b6 !important;
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  background: var(--primary-light);
+}
+.day-header-cell.today::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--primary);
 }
 .day-header-cell.today .day-name {
-  color: #6d28d9 !important;
+  color: var(--primary);
   font-weight: 600;
 }
 .day-header-cell.today .day-number {
-  color: #4c1d95 !important;
-  font-size: 17px;
-  font-weight: 800;
+  background: var(--primary);
+  color: #ffffff;
+  font-weight: 700;
 }
 
 /* Scrollable Schedule Body */
@@ -586,33 +698,28 @@ body {
   overflow-x: auto;
   background: var(--bg-card);
   scrollbar-width: thin;
-  scrollbar-color: #475569 var(--bg-sidebar);
+  scrollbar-color: var(--border-strong) var(--bg-sidebar);
 }
-.schedule-body-scroll::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-.schedule-body-scroll::-webkit-scrollbar-track {
-  background: var(--bg-sidebar);
-}
+.schedule-body-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+.schedule-body-scroll::-webkit-scrollbar-track { background: var(--bg-sidebar); }
 .schedule-body-scroll::-webkit-scrollbar-thumb {
-  background: #475569;
+  background: var(--border-strong);
   border-radius: 4px;
 }
-.schedule-body-scroll::-webkit-scrollbar-thumb:hover {
-  background: #64748b;
-}
+.schedule-body-scroll::-webkit-scrollbar-thumb:hover { background: var(--text-subtle); }
+
 .schedule-body {
   display: grid;
-  grid-template-columns: 80px repeat(7, minmax(130px, 1fr));
-  min-width: 900px;
+  grid-template-columns: 68px repeat(7, minmax(126px, 1fr));
+  min-width: 880px;
 }
 .time-slot-label {
-  padding: 14px 8px;
+  padding: 10px 6px;
   border-right: 1px solid var(--border);
   border-bottom: 1px solid var(--border-light);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--time-col);
   text-align: center;
   display: flex;
@@ -622,7 +729,7 @@ body {
 }
 .time-slot-label small {
   font-weight: 400;
-  color: var(--text-muted);
+  color: var(--text-subtle);
   font-size: 10px;
   margin-top: 2px;
 }
@@ -630,103 +737,131 @@ body {
 .grid-cell {
   border-right: 1px solid var(--border-light);
   border-bottom: 1px solid var(--border-light);
-  padding: 6px;
-  min-height: 84px;
+  padding: 4px;
+  min-height: 76px;
   vertical-align: top;
   position: relative;
-  transition: background-color 0.15s;
+  transition: background-color 0.14s;
 }
-.grid-cell:nth-child(8n) {
-  border-right: none;
-}
-.grid-cell:hover {
-  background-color: var(--bg-hover);
-}
-.grid-cell:empty {
-  cursor: pointer;
-}
+.grid-cell:nth-child(8n) { border-right: none; }
+.grid-cell:hover { background-color: var(--bg-hover); }
+.grid-cell:empty { cursor: pointer; }
 .grid-cell:empty::after {
   content: "+ Thêm lịch";
   position: absolute;
-  inset: 6px;
-  border: 1px dashed rgba(139, 92, 246, 0.35);
+  inset: 5px;
+  border: 1px dashed var(--border-strong);
   border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 11px;
-  font-weight: 600;
-  color: var(--primary);
+  font-weight: 500;
+  color: var(--text-muted);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.15s ease, background-color 0.15s ease;
-  background: rgba(139, 92, 246, 0.05);
+  transition: opacity 0.14s var(--ease-ui), border-color 0.14s;
+  background: transparent;
 }
 .grid-cell:empty:hover::after {
   opacity: 1;
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
-/* Event Class Blocks (EduMate Pill Style) */
+/* Precision Calendar Event Block (Calm, Legible, Zero Emoji Noise) */
 .class-pill {
   width: 100%;
   height: 100%;
-  border-radius: var(--radius-md);
-  padding: 8px 10px;
+  border-radius: 7px;
+  padding: 6px 8px;
   cursor: pointer;
-  border: 1px solid var(--pill-border, rgba(255, 255, 255, 0.14));
+  border: 1px solid var(--pill-border, rgba(255, 255, 255, 0.16));
   text-align: left;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  transition: transform 0.15s, box-shadow 0.15s;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+  gap: 3px;
+  transition: filter 0.14s var(--ease-ui), transform 0.14s var(--ease-ui), box-shadow 0.14s var(--ease-ui);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
   color: var(--pill-text, #ffffff);
   position: relative;
   overflow: hidden;
 }
 .class-pill:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+  filter: brightness(1.06);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
 }
 .class-pill .title-row {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-weight: 700;
+  justify-content: space-between;
+  gap: 4px;
+  font-weight: 600;
   font-size: 12px;
-  line-height: 1.3;
-}
-.class-pill .title-row .subj-icon {
-  font-size: 13px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 .class-pill .details-row {
-  font-size: 11px;
-  color: var(--pill-sub, rgba(255, 255, 255, 0.92));
-  margin-top: 4px;
+  font-size: 10.5px;
+  color: var(--pill-sub, rgba(255, 255, 255, 0.90));
   display: flex;
   flex-direction: column;
   gap: 2px;
+  line-height: 1.3;
+}
+.class-pill .pill-time-line {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.class-pill .pill-meta-line {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.92;
+}
+.class-pill .pill-badges-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 1px;
 }
 .class-pill .code-badge {
   display: inline-block;
-  font-size: 10px;
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
   background: var(--pill-badge-bg, rgba(0, 0, 0, 0.22));
   color: var(--pill-badge-text, #ffffff);
   padding: 1px 5px;
   border-radius: 4px;
   width: fit-content;
+  letter-spacing: 0.01em;
+}
+.class-pill .fap-src-tag {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.22);
+  color: inherit;
 }
 .class-pill.custom-time-pill {
   border-width: 1.5px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.26);
 }
 .class-pill .custom-mode-badge {
   display: inline-flex;
   align-items: center;
   gap: 3px;
   font-size: 9.5px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 1px 5px;
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.22);
@@ -741,7 +876,7 @@ body {
   font-weight: 700;
   padding: 1px 5px;
   border-radius: 4px;
-  background: rgba(239, 68, 68, 0.92);
+  background: #dc2626;
   color: #ffffff;
   width: fit-content;
 }
@@ -757,35 +892,37 @@ body {
   min-width: 0;
 }
 
-/* Course Selector Tabs & Extended Color Picker Modal */
+/* Course Selector Tabs & Color Picker */
 .course-mode-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 4px;
   background: var(--bg-input);
-  padding: 4px;
-  border-radius: var(--radius-md);
+  padding: 3px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
 }
 .course-mode-tab {
   border: none;
-  border-radius: var(--radius-sm);
-  padding: 8px 10px;
+  border-radius: var(--radius-xs);
+  padding: 7px 10px;
+  font-family: inherit;
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   background: transparent;
   color: var(--text-muted);
-  transition: all 0.15s;
+  transition: background-color 0.14s, color 0.14s;
 }
+.course-mode-tab:hover { color: var(--text-main); }
 .course-mode-tab.active {
-  background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+  background: var(--primary);
   color: #ffffff;
-  box-shadow: var(--shadow-sm);
+  font-weight: 600;
 }
 .subject-row-card {
   display: grid;
-  grid-template-columns: 44px minmax(140px, 2fr) minmax(90px, 1fr) minmax(110px, 1.2fr) auto;
+  grid-template-columns: 40px minmax(140px, 2fr) minmax(90px, 1fr) minmax(110px, 1.2fr) auto;
   gap: 8px;
   align-items: center;
   background: var(--bg-input);
@@ -801,11 +938,9 @@ body {
 }
 .color-group-title {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-muted);
   margin-bottom: 6px;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
 }
 .color-group-grid {
   display: flex;
@@ -815,7 +950,7 @@ body {
 .cp-swatch {
   width: 28px;
   height: 28px;
-  border-radius: 8px;
+  border-radius: 6px;
   cursor: pointer;
   border: 2px solid transparent;
   display: inline-flex;
@@ -823,11 +958,8 @@ body {
   justify-content: center;
   position: relative;
   transition: transform 0.12s, border-color 0.12s;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.22);
 }
-.cp-swatch:hover {
-  transform: scale(1.1);
-}
+.cp-swatch:hover { transform: scale(1.08); }
 .cp-swatch.active {
   border-color: #ffffff;
   outline: 2px solid var(--primary);
@@ -839,82 +971,84 @@ body {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #f59e0b;
+  background: var(--warning);
   border: 1.5px solid var(--bg-card);
 }
 @media (max-width: 640px) {
-  .subject-row-card {
-    grid-template-columns: 40px 1fr 1fr;
-  }
+  .subject-row-card { grid-template-columns: 38px 1fr 1fr; }
   .subject-row-card .subj-actions-cell {
     grid-column: 1 / -1;
     justify-content: flex-end;
   }
-  .add-two-col-mobile {
-    grid-template-columns: 1fr !important;
-  }
+  .add-two-col-mobile { grid-template-columns: 1fr !important; }
 }
 
 /* ==========================================================================
-   AGENDA / LIST VIEW (Mobile-first)
+   AGENDA / LIST VIEW (Full-Border Cards, No Left-Stripe Cliché)
    ========================================================================== */
 .agenda-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  max-width: 800px;
+  gap: 12px;
+  max-width: 820px;
   margin: 0 auto;
 }
 .agenda-day-card {
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 16px 20px;
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
 }
 .agenda-day-card.is-today {
-  border-left: 5px solid var(--primary);
-  background: var(--bg-hover);
+  border-color: var(--primary);
+  background: var(--bg-card);
 }
 .agenda-day-title {
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--text-main);
-  margin-bottom: 12px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-light);
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 .agenda-day-title .today-tag {
-  background: var(--primary);
-  color: #fff;
+  background: var(--primary-light);
+  color: var(--primary);
+  border: 1px solid rgba(59, 130, 246, 0.28);
   font-size: 11px;
+  font-weight: 600;
   padding: 2px 8px;
   border-radius: var(--radius-full);
 }
 .agenda-events {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 .agenda-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 14px;
-  border-radius: var(--radius-md);
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
   background: var(--bg-input);
-  border-left: 4px solid var(--subj-color, var(--primary));
+  border: 1px solid var(--border-light);
   cursor: pointer;
-  transition: transform 0.15s;
+  transition: background-color 0.14s, border-color 0.14s;
 }
 .agenda-item:hover {
-  transform: translateX(3px);
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
 }
 .agenda-item-left {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
+  min-width: 0;
 }
 .agenda-item-title {
   font-weight: 600;
@@ -926,68 +1060,87 @@ body {
   color: var(--text-muted);
 }
 .agenda-item-time {
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   font-weight: 600;
-  color: var(--primary);
-  background: var(--primary-light);
-  padding: 4px 10px;
-  border-radius: var(--radius-full);
+  color: var(--text-main);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 4px 9px;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
 }
 
 /* ==========================================================================
-   SMART DASHBOARD VIEW
+   SMART DASHBOARD (Hairline Editorial Metric Strip — Not 4 Generic Boxes)
    ========================================================================== */
 .dashboard-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
-  margin-bottom: 24px;
-}
-.stat-card {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 20px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+@media (max-width: 960px) {
+  .dashboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .dashboard-grid { grid-template-columns: 1fr; }
+}
+.stat-card {
+  background: transparent;
+  border-right: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--border-light);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.stat-card:last-child { border-right: none; }
+.stat-card-head {
   display: flex;
   align-items: center;
-  gap: 16px;
-  box-shadow: var(--shadow-sm);
-  transition: transform 0.2s;
-}
-.stat-card:hover {
-  transform: translateY(-2px);
+  justify-content: space-between;
+  color: var(--text-muted);
 }
 .stat-icon {
-  width: 50px;
-  height: 50px;
-  border-radius: var(--radius-md);
-  display: flex;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 24px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-light);
+  color: var(--text-muted);
 }
 .stat-info h4 {
   font-size: 12px;
+  font-weight: 500;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-bottom: 4px;
+  margin: 0;
 }
 .stat-info .stat-value {
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
   color: var(--text-main);
+  margin-top: 2px;
 }
 .stat-info .stat-desc {
-  font-size: 11px;
-  color: var(--text-muted);
+  font-size: 11.5px;
+  color: var(--text-subtle);
   margin-top: 2px;
 }
 
 .dashboard-sections {
   display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: 20px;
+  grid-template-columns: 7fr 5fr;
+  gap: 16px;
 }
 @media (max-width: 900px) {
   .dashboard-sections { grid-template-columns: 1fr; }
@@ -995,67 +1148,73 @@ body {
 .dash-card {
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 20px;
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
 }
 .dash-card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-light);
+  margin-bottom: 14px;
 }
 .dash-card-header h3 {
-  font-size: 16px;
+  font-size: 14.5px;
   font-weight: 700;
+  letter-spacing: -0.01em;
   display: flex;
   align-items: center;
   gap: 8px;
+  color: var(--text-main);
 }
 
 /* ==========================================================================
-   TASK & ASSIGNMENT VIEW
+   TASKS, EXAMS & EMPTY STATES
    ========================================================================== */
 .tasks-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-light);
   flex-wrap: wrap;
   gap: 12px;
+}
+.tasks-header h2 {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 .tasks-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+  max-width: 920px;
 }
 .task-item {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 18px;
+  padding: 12px 16px;
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  transition: all 0.2s;
+  transition: border-color 0.14s, background-color 0.14s;
 }
-.task-item.completed {
-  opacity: 0.6;
-}
-.task-item.completed .task-title {
-  text-decoration: line-through;
-}
+.task-item:hover { border-color: var(--border-strong); }
+.task-item.completed { opacity: 0.58; }
+.task-item.completed .task-title { text-decoration: line-through; }
 .task-checkbox {
-  width: 20px;
-  height: 20px;
+  width: 17px;
+  height: 17px;
   accent-color: var(--primary);
   cursor: pointer;
 }
-.task-content {
-  flex: 1;
-}
+.task-content { flex: 1; min-width: 0; }
 .task-title {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--text-main);
 }
@@ -1064,164 +1223,268 @@ body {
   color: var(--text-muted);
   display: flex;
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-top: 4px;
 }
 .task-priority {
-  padding: 2px 8px;
+  padding: 1px 7px;
   border-radius: var(--radius-full);
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
+  font-size: 10.5px;
+  font-weight: 600;
 }
 .priority-high { background: var(--danger-bg); color: var(--danger); }
 .priority-medium { background: var(--warning-bg); color: var(--warning); }
 .priority-low { background: var(--success-bg); color: var(--success); }
 
+.empty-state-box {
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 28px 20px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+  background: var(--bg-card);
+}
+
 /* ==========================================================================
    FOCUS / POMODORO VIEW
    ========================================================================== */
 .pomodoro-container {
-  max-width: 500px;
-  margin: 30px auto;
+  max-width: 460px;
+  margin: 24px auto;
   text-align: center;
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 40px 30px;
-  box-shadow: var(--shadow-md);
+  padding: 36px 28px;
 }
 .pomo-tabs {
-  display: flex;
+  display: inline-flex;
   justify-content: center;
-  gap: 10px;
-  margin-bottom: 30px;
+  gap: 4px;
+  padding: 3px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 28px;
 }
 .pomo-tab {
-  padding: 8px 16px;
-  border-radius: var(--radius-full);
-  border: 1px solid var(--border);
-  background: var(--bg-input);
+  padding: 6px 14px;
+  border-radius: var(--radius-xs);
+  border: none;
+  background: transparent;
   color: var(--text-muted);
   cursor: pointer;
-  font-size: 13px;
-  font-weight: 600;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
 }
 .pomo-tab.active {
-  background: var(--primary);
-  color: #fff;
-  border-color: var(--primary);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
 }
 .pomo-timer-display {
-  font-size: 72px;
-  font-weight: 800;
+  font-family: var(--font-mono);
+  font-size: 68px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--text-main);
   margin-bottom: 24px;
-  letter-spacing: -2px;
+  letter-spacing: -0.04em;
+  line-height: 1;
 }
 .pomo-controls {
   display: flex;
   justify-content: center;
-  gap: 14px;
+  gap: 10px;
 }
 .pomo-btn {
-  padding: 12px 32px;
-  border-radius: var(--radius-full);
-  font-size: 16px;
-  font-weight: 700;
+  padding: 10px 26px;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
   cursor: pointer;
-  border: none;
-  transition: transform 0.15s;
+  border: 1px solid var(--border);
+  transition: background-color 0.14s, border-color 0.14s;
 }
-.pomo-btn:hover { transform: scale(1.04); }
 .pomo-btn.start {
-  background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
-  color: #fff;
-  box-shadow: 0 4px 16px rgba(124, 58, 237, 0.4);
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
 }
+.pomo-btn.start:hover { background: var(--primary-hover); }
 .pomo-btn.reset {
   background: var(--bg-input);
   color: var(--text-main);
-  border: 1px solid var(--border);
 }
+.pomo-btn.reset:hover { background: var(--bg-hover); }
 
 /* ==========================================================================
-   FLOATING ACTION BUTTON (FAB)
+   AUTOMATED FAP INTEGRATION HUB VIEW
    ========================================================================== */
-.fab-btn {
-  position: fixed;
-  bottom: 28px;
-  right: 28px;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #7c3aed 0%, #6366f1 100%);
-  color: #ffffff;
+.fap-hub-wrap {
+  max-width: 960px;
+  width: 100%;
+  margin: 0 auto;
+  display: grid;
+  gap: 16px;
+}
+.fap-status-banner {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  font-size: 26px;
-  border: none;
-  cursor: pointer;
-  box-shadow: 0 6px 20px rgba(124, 58, 237, 0.5);
-  z-index: 50;
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
 }
-.fab-btn:hover {
-  transform: scale(1.1) rotate(90deg);
+.fap-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text-muted);
+}
+.fap-status-badge .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-subtle);
+}
+.fap-status-badge[data-state="connected"],
+.fap-status-badge[data-state="synced"] {
+  background: var(--success-bg);
+  border-color: rgba(16, 185, 129, 0.35);
+  color: var(--success);
+}
+.fap-status-badge[data-state="connected"] .dot,
+.fap-status-badge[data-state="synced"] .dot { background: var(--success); }
+.fap-status-badge[data-state="syncing"] {
+  background: var(--primary-light);
+  border-color: rgba(59, 130, 246, 0.35);
+  color: var(--primary);
+}
+.fap-status-badge[data-state="syncing"] .dot { background: var(--primary); }
+.fap-status-badge[data-state="failed"] {
+  background: var(--danger-bg);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: var(--danger);
+}
+.fap-status-badge[data-state="failed"] .dot { background: var(--danger); }
+
+.fap-grid-two {
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  gap: 16px;
+}
+@media (max-width: 860px) {
+  .fap-grid-two { grid-template-columns: 1fr; }
+}
+.fap-log-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.fap-log-table th, .fap-log-table td {
+  padding: 9px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-light);
+}
+.fap-log-table th {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--bg-input);
 }
 
 /* ==========================================================================
-   MODAL DIALOGS (Universal Standard)
+   FLOATING ACTION BUTTON (Mobile Only — Zero Overlap on Desktop Grid!)
+   ========================================================================== */
+.fab-btn {
+  display: none;
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+  color: #ffffff;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  cursor: pointer;
+  box-shadow: var(--shadow-md);
+  z-index: 50;
+  transition: background-color 0.14s;
+}
+.fab-btn:hover { background: var(--primary-hover); }
+
+/* ==========================================================================
+   MODAL DIALOGS & FORM CONTROLS
    ========================================================================== */
 dialog {
-  width: calc(100% - 32px);
+  width: calc(100% - 28px);
   max-width: 560px;
-  padding: 24px;
+  padding: 20px 22px;
   border-radius: var(--radius-lg);
   background: var(--bg-card);
   color: var(--text-main);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   box-shadow: var(--shadow-lg);
   margin: auto;
   position: fixed;
   inset: 0;
 }
 dialog::backdrop {
-  background: rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(4px);
+  background: rgba(9, 10, 15, 0.68);
 }
 dialog h2 {
-  font-size: 18px;
+  font-size: 16.5px;
   font-weight: 700;
-  margin-bottom: 16px;
+  letter-spacing: -0.02em;
+  margin-bottom: 14px;
   color: var(--text-main);
 }
 dialog form {
   display: grid;
-  gap: 14px;
+  gap: 12px;
 }
 dialog label {
   display: grid;
-  gap: 6px;
-  font-size: 13px;
+  gap: 5px;
+  font-size: 12.5px;
   font-weight: 500;
   color: var(--text-main);
 }
-dialog input, dialog select, dialog textarea {
+dialog input, dialog select, dialog textarea,
+#settingsView input, #settingsView select, #fapSyncView select, #fapSyncView input {
   font-family: inherit;
-  font-size: 14px;
-  padding: 9px 12px;
+  font-size: 13.5px;
+  padding: 8px 11px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-input);
   color: var(--text-main);
   outline: none;
-  transition: border-color 0.2s;
+  transition: border-color 0.14s, box-shadow 0.14s;
 }
-dialog input:focus, dialog select:focus, dialog textarea:focus {
+dialog input:focus, dialog select:focus, dialog textarea:focus,
+#settingsView input:focus, #settingsView select:focus, #fapSyncView select:focus {
   border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-ring);
 }
 fieldset {
   border: 1px solid var(--border);
@@ -1237,8 +1500,8 @@ legend {
 .days-checkboxes {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 6px;
+  gap: 8px;
+  margin-top: 4px;
 }
 .days-checkboxes label {
   display: flex;
@@ -1249,70 +1512,53 @@ legend {
 .dialog-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
-  margin-top: 10px;
+  gap: 8px;
+  margin-top: 8px;
 }
 .btn {
-  padding: 9px 16px;
+  padding: 7px 14px;
   border-radius: var(--radius-sm);
-  font-size: 13px;
+  font-family: inherit;
+  font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
   border: 1px solid var(--border);
   background: var(--bg-card);
   color: var(--text-main);
-  transition: all 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 0.14s, border-color 0.14s, color 0.14s;
 }
-.btn:hover { background: var(--bg-hover); }
+.btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
 .btn.primary {
-  background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
-  color: #fff;
-  border-color: transparent;
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+.btn.primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
 }
 .btn.danger {
   color: var(--danger);
+  border-color: rgba(239, 68, 68, 0.35);
+  background: transparent;
+}
+.btn.danger:hover:not(:disabled) {
+  background: var(--danger-bg);
   border-color: var(--danger);
 }
-.btn.danger:hover {
-  background: var(--danger-bg);
-}
-
-/* FAP Import Preview Table */
-.fap-preview-wrap {
-  max-height: 240px;
-  overflow-y: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  margin: 12px 0;
-}
-.fap-preview-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12px;
-}
-.fap-preview-table th, .fap-preview-table td {
-  padding: 6px 10px;
-  border-bottom: 1px solid var(--border-light);
-  text-align: left;
-}
-.fap-preview-table th {
-  background: var(--bg-input);
-  position: sticky;
-  top: 0;
-  font-weight: 600;
-}
-.badge-status {
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-size: 10px;
-  font-weight: 700;
-}
-.badge-new { background: var(--success-bg); color: var(--success); }
-.badge-dup { background: var(--warning-bg); color: var(--warning); }
-.badge-clash { background: var(--danger-bg); color: var(--danger); }
 
 /* ==========================================================================
-   EDUMATE 2.0: MONTH VIEW, SYNC PILLS, NOTIFICATIONS & CONFLICT CARDS
+   MONTH VIEW, SYNC PILL, NOTIFICATIONS & CONFLICT CARDS
    ========================================================================== */
 .month-calendar-wrap {
   display: flex;
@@ -1322,9 +1568,7 @@ legend {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 12px;
+  padding: 14px 18px;
 }
 .month-grid-head, .month-grid-body {
   display: grid;
@@ -1334,40 +1578,42 @@ legend {
 .month-grid-head {
   margin-bottom: 6px;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-muted);
   text-align: center;
 }
 .month-day-cell {
-  min-height: 102px;
+  min-height: 98px;
   background: var(--bg-input);
   border: 1px solid var(--border-light);
   border-radius: var(--radius-sm);
   padding: 6px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  transition: border-color 0.15s;
+  gap: 3px;
+  transition: border-color 0.14s;
 }
-.month-day-cell:hover { border-color: var(--primary); }
-.month-day-cell.other-month { opacity: 0.42; }
+.month-day-cell:hover { border-color: var(--border-strong); }
+.month-day-cell.other-month { opacity: 0.4; }
 .month-day-cell.is-today {
   border-color: var(--primary);
-  box-shadow: 0 0 0 1px var(--primary);
+  background: var(--primary-light);
 }
 .month-day-num {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--text-main);
   cursor: pointer;
 }
 .month-chip {
-  font-size: 10.5px;
-  padding: 3px 6px;
-  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 2px 5px;
+  border-radius: 4px;
   font-weight: 600;
   text-align: left;
   border: 1px solid transparent;
@@ -1378,20 +1624,19 @@ legend {
   display: block;
   width: 100%;
 }
-.notif-bell-btn {
-  position: relative;
-}
+.notif-bell-btn { position: relative; }
 .notif-unread-badge {
   position: absolute;
-  top: -4px;
-  right: -4px;
-  min-width: 17px;
-  height: 17px;
+  top: -5px;
+  right: -5px;
+  min-width: 16px;
+  height: 16px;
   border-radius: 999px;
   background: var(--danger);
-  color: #fff;
+  color: #ffffff;
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   display: none;
   align-items: center;
   justify-content: center;
@@ -1402,13 +1647,15 @@ legend {
   align-items: center;
   gap: 5px;
   font-size: 11.5px;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 999px;
+  font-weight: 600;
+  padding: 0 9px;
+  height: 30px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-input);
-  color: var(--text-main);
+  color: var(--text-muted);
   white-space: nowrap;
+  cursor: pointer;
 }
 .conflict-card {
   background: var(--bg-input);
@@ -1430,26 +1677,14 @@ legend {
   padding: 8px 10px;
   font-size: 12px;
 }
-@media (max-width: 640px) {
-  .month-grid-head { font-size: 10px; }
-  .month-day-cell { min-height: 70px; padding: 4px; }
-  .month-chip { font-size: 9.5px; padding: 2px 3px; }
-  .conflict-compare-grid { grid-template-columns: 1fr; }
-  .sync-pill-header { font-size: 10.5px; padding: 3px 7px; }
-}
 
 /* ==========================================================================
-   RESPONSIVE DESIGN (Mobile < 768px)
+   RESPONSIVE DESIGN (Desktop / Tablet / Mobile)
    ========================================================================== */
-@media (max-width: 960px) {
-  .search-box {
-    width: 150px;
-  }
-  .week-indicator-box {
-    display: none;
-  }
+@media (max-width: 1040px) {
+  .search-box { width: 156px; }
+  .sub-title-badge { display: none; }
 }
-
 @media (max-width: 768px) {
   .sidebar {
     position: fixed;
@@ -1460,40 +1695,33 @@ legend {
     box-shadow: var(--shadow-lg);
     z-index: 9999;
   }
-  .sidebar.open {
-    transform: translateX(0);
-  }
-  .mobile-menu-btn {
-    display: inline-flex;
-  }
-  .search-box {
-    display: none;
-  }
-  .app-header {
-    padding: 8px 14px;
-  }
-  .timetable-toolbar {
-    padding: 8px 12px;
-  }
-  .view-container {
-    padding: 12px;
-  }
-  .schedule-body {
-    min-width: 650px;
-  }
+  .sidebar.open { transform: translateX(0); }
+  .mobile-menu-btn { display: inline-flex; }
+  .search-box { display: none; }
+  .app-header { padding: 0 12px; }
+  .timetable-toolbar { padding: 6px 12px; }
+  .view-container { padding: 14px 12px 72px; }
+  .schedule-body { min-width: 650px; }
+  .fab-btn { display: flex; }
 }
+@media (max-width: 640px) {
+  .month-grid-head { font-size: 10px; }
+  .month-day-cell { min-height: 70px; padding: 4px; }
+  .month-chip { font-size: 9.5px; padding: 2px 3px; }
+  .conflict-compare-grid { grid-template-columns: 1fr; }
+  .sync-pill-header { font-size: 10.5px; padding: 0 7px; }
+}
+
 .grid-cell.drag-over {
-  background: rgba(124, 58, 237, 0.22) !important;
-  outline: 2px dashed var(--primary);
-  outline-offset: -3px;
+  background: var(--primary-light) !important;
+  outline: 1.5px dashed var(--primary);
+  outline-offset: -2px;
 }
 .class-pill.dragging {
   opacity: 0.45;
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
-.class-pill[draggable="true"] {
-  cursor: grab;
-}
+.class-pill[draggable="true"] { cursor: grab; }
 </style>
 </head>
 <body>
@@ -1501,12 +1729,14 @@ legend {
 <!-- ==========================================================================
      AUTH GATE SCREEN (Màn hình đăng nhập chặn trước khi chưa đăng nhập)
      ========================================================================== -->
-<div id="authGateScreen" style="display:none; position:fixed; inset:0; z-index:99999; background:radial-gradient(circle at 50% 20%, #1e1b4b 0%, #0f172a 100%); align-items:center; justify-content:center; padding:20px; overflow-y:auto;">
-  <div style="width:100%; max-width:440px; background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-lg); padding:32px 28px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.5);">
-    <div style="text-align:center; margin-bottom:24px;">
-      <div style="font-size:38px; margin-bottom:8px;">📖</div>
-      <h1 style="font-size:22px; font-weight:800; color:var(--text-main); margin:0 0 6px 0;">QLHT LMS</h1>
-      <p style="font-size:13px; color:var(--text-muted); margin:0;">Đăng nhập để xem thời khóa biểu cá nhân của bạn</p>
+<div id="authGateScreen" style="display:none; position:fixed; inset:0; z-index:99999; background:var(--bg-main); align-items:center; justify-content:center; padding:20px; overflow-y:auto;">
+  <div style="width:100%; max-width:420px; background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-lg); padding:28px 26px; box-shadow:var(--shadow-lg);">
+    <div style="text-align:center; margin-bottom:22px;">
+      <div style="width:44px; height:44px; border-radius:10px; background:var(--primary); color:#ffffff; display:inline-flex; align-items:center; justify-content:center; margin-bottom:10px;">
+        <svg class="ui-svg lg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+      </div>
+      <h1 style="font-size:20px; font-weight:700; letter-spacing:-0.02em; color:var(--text-main); margin:0 0 4px 0;">QLHT LMS</h1>
+      <p style="font-size:13px; color:var(--text-muted); margin:0;">Đăng nhập để quản lý và đồng bộ thời khóa biểu cá nhân</p>
     </div>
 
     <!-- Cloud / Connection Mode Banner (QEnglish-style transparent indicator) -->
@@ -1664,7 +1894,9 @@ legend {
   <!-- SIDEBAR NAVIGATION -->
   <aside class="sidebar" id="sidebar" aria-label="Menu chính">
     <div class="brand">
-      <div class="brand-icon">📖</div>
+      <div class="brand-icon" aria-hidden="true">
+        <svg class="ui-svg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+      </div>
       <div class="brand-text">
         <h1>QLHT</h1>
         <span>Quản Lý Học Tập</span>
@@ -1673,120 +1905,136 @@ legend {
 
     <nav class="nav-menu">
       <button class="nav-item" data-view="dashboard">
-        <span class="icon">🏠</span>
-        <span>Dashboard</span>
+        <span class="icon"><svg class="ui-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg></span>
+        <span>Tổng quan</span>
       </button>
       <button class="nav-item active" data-view="schedule">
-        <span class="icon">📅</span>
+        <span class="icon"><svg class="ui-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></span>
         <span>Thời khóa biểu</span>
         <span class="badge" id="schedBadge">Tuần</span>
       </button>
       <button class="nav-item" data-view="tasks">
-        <span class="icon">📝</span>
-        <span>Bài tập & Deadline</span>
+        <span class="icon"><svg class="ui-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></span>
+        <span>Bài tập &amp; Deadline</span>
         <span class="badge" id="taskCountBadge">0</span>
       </button>
       <button class="nav-item" data-view="exams">
-        <span class="icon">🎯</span>
-        <span>Lịch thi & Hạn chót</span>
+        <span class="icon"><svg class="ui-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg></span>
+        <span>Lịch thi</span>
       </button>
       <button class="nav-item" data-view="focus">
-        <span class="icon">⏱</span>
-        <span>Tập trung (Focus)</span>
+        <span class="icon"><svg class="ui-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 1.5"></path><path d="M9 2h6"></path></svg></span>
+        <span>Tập trung</span>
       </button>
+
+      <div class="nav-section-divider"></div>
+
       <button class="nav-item" data-view="subjects" id="btnSideSubj">
-        <span class="icon">📚</span>
-        <span>Quản lý Môn học</span>
+        <span class="icon"><svg class="ui-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg></span>
+        <span>Quản lý môn học</span>
+      </button>
+      <button class="nav-item" data-view="fapSync" id="btnSideFapSync">
+        <span class="icon"><svg class="ui-svg" viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"></path><path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"></path></svg></span>
+        <span>Đồng bộ FAP</span>
+        <span class="badge" id="fapSideBadge">Tắt</span>
       </button>
       <button class="nav-item" data-view="settings">
-        <span class="icon">⚙</span>
-        <span>Cài đặt & Tùy biến</span>
+        <span class="icon"><svg class="ui-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></span>
+        <span>Cài đặt</span>
       </button>
     </nav>
 
     <!-- User Account & Cloud Sync Card -->
-    <div id="userProfileCard" style="background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px 12px; margin-bottom: 12px;">
+    <div id="userProfileCard">
       <div id="userLoggedOutView" style="display: flex; flex-direction: column; gap: 6px;">
         <div style="display: flex; align-items: center; justify-content: space-between;">
-          <span style="font-size: 11px; color: var(--text-muted); font-weight: 600;">TÀI KHOẢN CLOUD</span>
-          <span class="btn-pill" style="font-size: 10px; padding: 1px 6px;">Cục bộ</span>
+          <span style="font-size: 11px; color: var(--text-subtle); font-weight: 600;">Tài khoản đồng bộ</span>
+          <span style="font-size: 10.5px; color: var(--text-muted); padding: 1px 6px; border: 1px solid var(--border); border-radius: var(--radius-full);">Cục bộ</span>
         </div>
-        <button type="button" class="btn primary" id="openAuthModalBtn" style="width: 100%; font-size: 12px; padding: 7px 10px; justify-content: center; gap: 6px;">
-          👤 Đăng nhập / Đăng ký
+        <button type="button" class="btn primary" id="openAuthModalBtn" style="width: 100%; font-size: 12px; padding: 6px 10px; justify-content: center;">
+          Đăng nhập / Đăng ký
         </button>
       </div>
       <div id="userLoggedInView" style="display: none; flex-direction: column; gap: 6px;">
         <div style="display: flex; align-items: center; gap: 8px;">
-          <div id="userAvatarCircle" style="width: 32px; height: 32px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px;">U</div>
+          <div id="userAvatarCircle" style="width: 30px; height: 30px; border-radius: var(--radius-full); background: var(--primary); color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12.5px; flex-shrink: 0;">U</div>
           <div style="overflow: hidden; flex: 1;">
-            <div id="userDisplayNameText" style="font-size: 13px; font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">User</div>
-            <div id="userEmailText" style="font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">user@mail.com</div>
+            <div id="userDisplayNameText" style="font-size: 12.5px; font-weight: 600; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">User</div>
+            <div id="userEmailText" style="font-size: 11px; color: var(--text-subtle); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">user@mail.com</div>
           </div>
         </div>
         <div style="display: flex; align-items: center; justify-content: space-between; font-size: 11px; margin-top: 2px;">
-          <span id="syncStatusBadge" style="color: var(--success); font-weight: 600;">🟢 Đã đồng bộ</span>
-          <button type="button" id="manualSyncBtn" title="Đồng bộ ngay" style="background: none; border: none; color: var(--primary); cursor: pointer; font-size: 11px; font-weight: 600;">🔄 Sync</button>
+          <span id="syncStatusBadge" style="color: var(--success); font-weight: 600;">Đã đồng bộ</span>
+          <button type="button" id="manualSyncBtn" title="Đồng bộ ngay" style="background: none; border: none; color: var(--primary); cursor: pointer; font-size: 11px; font-weight: 600;">Đồng bộ</button>
         </div>
-        <div id="upgradeToCloudWrap" style="display: none; margin-top: 4px;">
-          <button type="button" class="btn primary" id="upgradeToCloudSidebarBtn" style="width: 100%; font-size: 11.5px; padding: 6px 8px; justify-content: center; font-weight: 700;" title="Đăng nhập tài khoản Cloud 24/7 để tự động tải TKB hiện có trên máy này lên Cloud và xem trên điện thoại">☁️ Đăng nhập Cloud &amp; Đồng bộ ĐT</button>
+        <div id="upgradeToCloudWrap" style="display: none; margin-top: 2px;">
+          <button type="button" class="btn primary" id="upgradeToCloudSidebarBtn" style="width: 100%; font-size: 11.5px; padding: 5px 8px; justify-content: center;" title="Đăng nhập tài khoản Cloud 24/7 để tự động tải TKB lên Cloud">Kết nối Cloud 24/7</button>
         </div>
-        <div style="display: flex; gap: 6px; margin-top: 4px;">
-          <button type="button" class="btn" id="openPhoneSyncSidebarBtn" style="flex: 1; font-size: 11px; padding: 5px 6px; border-color: var(--primary); color: var(--primary); font-weight: 700;" title="Tạo link hoặc mã QR để xem lịch 24/7 trên điện thoại mà không cần bật laptop">📱 Chuyển sang ĐT</button>
+        <div style="display: flex; gap: 4px; margin-top: 2px;">
+          <button type="button" class="btn" id="openPhoneSyncSidebarBtn" style="flex: 1; font-size: 11px; padding: 4px 6px; justify-content: center;" title="Tạo link hoặc mã QR chuyển lịch sang điện thoại">Chuyển sang ĐT</button>
         </div>
-        <div style="display: flex; gap: 6px; margin-top: 4px;">
-          <button type="button" class="btn" id="openChangePwdBtn" style="flex: 1; font-size: 11px; padding: 4px 6px;">Đổi pass</button>
-          <button type="button" class="btn" id="openAccountSecBtn" style="flex: 1; font-size: 11px; padding: 4px 6px;" title="Phiên đăng nhập & Mã khôi phục">🛡 Bảo mật</button>
-          <button type="button" class="btn danger" id="userLogoutBtn" style="font-size: 11px; padding: 4px 6px;">Thoát</button>
+        <div style="display: flex; gap: 4px;">
+          <button type="button" class="btn" id="openChangePwdBtn" style="flex: 1; font-size: 11px; padding: 4px 5px; justify-content: center;">Đổi MK</button>
+          <button type="button" class="btn" id="openAccountSecBtn" style="flex: 1; font-size: 11px; padding: 4px 5px; justify-content: center;" title="Phiên đăng nhập &amp; Mã khôi phục">Bảo mật</button>
+          <button type="button" class="btn danger" id="userLogoutBtn" style="font-size: 11px; padding: 4px 6px; justify-content: center;">Thoát</button>
         </div>
       </div>
     </div>
 
     <div class="sidebar-footer">
       <button class="theme-toggle-btn" id="themeToggleBtn" type="button">
-        <span id="themeBtnText">🌙 Dark Mode</span>
-        <span id="themeBtnIcon">☀</span>
+        <span id="themeBtnText">Giao diện Tối</span>
+        <span id="themeBtnIcon" style="display:inline-flex;"><svg class="ui-svg sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg></span>
       </button>
-      <button class="btn-pill" id="quickExportBtn" type="button" style="justify-content:center;">
-        💾 Xuất sao lưu JSON
+      <button class="btn" id="quickExportBtn" type="button" style="justify-content:center; font-size:12px; padding:6px 10px;">
+        Xuất sao lưu JSON
       </button>
     </div>
   </aside>
 
   <!-- MAIN WRAPPER: UNIFIED RIGHT CONTAINER -->
   <div class="main-wrapper" id="mainContent">
-    <!-- 1. PAGE HEADER (Tier 1: Global branding, search, account pill, and quick add) -->
+    <!-- 1. PAGE HEADER (52px Compact Operational Bar) -->
     <header class="app-header" id="appHeader">
       <div class="header-left">
-        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Mở menu">☰</button>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Mở menu">
+          <svg class="ui-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
         <div class="page-title-group">
-          <h2 id="pageTitleText">📅 Thời khóa biểu</h2>
+          <h2 id="pageTitleText">Thời khóa biểu</h2>
           <span class="sub-title-badge" id="headerSemesterBadge">Fall 2026 · ĐH FPT</span>
         </div>
       </div>
 
       <div class="header-right">
         <div class="search-box">
-          <span class="search-icon">🔍</span>
+          <span class="search-icon" aria-hidden="true"><svg class="ui-svg sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span>
           <input type="text" id="globalSearchInput" placeholder="Tìm môn, phòng, mã môn...">
         </div>
-        <span class="sync-pill-header" id="topSyncPill" title="Trạng thái đồng bộ Cloud & Real-time">💾 Cục bộ</span>
-        <button type="button" class="btn-pill notif-bell-btn" id="notifBellBtn" title="Thông báo & Nhắc lịch học tập">
-          <span>🔔</span>
+        <span class="sync-pill-header" id="topSyncPill" title="Trạng thái đồng bộ Cloud &amp; Real-time">Cục bộ</span>
+        <button type="button" class="btn-pill notif-bell-btn" id="notifBellBtn" title="Thông báo &amp; Nhắc lịch học tập" aria-label="Thông báo">
+          <svg class="ui-svg sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
           <span class="notif-unread-badge" id="notifUnreadBadge">0</span>
         </button>
-        <button type="button" class="btn-pill" id="topAuthBtn" title="Tài khoản cá nhân & Đồng bộ">👤 <span id="topAuthName">Tài khoản</span></button>
-        <button type="button" class="btn-pill primary" id="openAddClassBtn">+ Thêm lịch</button>
+        <button type="button" class="btn-pill" id="topAuthBtn" title="Tài khoản cá nhân &amp; Đồng bộ">
+          <svg class="ui-svg sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          <span id="topAuthName">Tài khoản</span>
+        </button>
+        <button type="button" class="btn-pill primary" id="openAddClassBtn">
+          <svg class="ui-svg sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <span>Thêm lịch</span>
+        </button>
       </div>
     </header>
 
-    <!-- 2. TIMETABLE TOOLBAR (Tier 2: Dedicated control strip directly above the grid) -->
+    <!-- 2. TIMETABLE TOOLBAR (44px Crisp Control Strip) -->
     <div class="timetable-toolbar" id="timetableToolbar">
       <div class="toolbar-left">
         <div class="week-nav-bar" id="weekNavBar">
-          <button type="button" class="btn-pill" id="prevWeekBtn" title="Xem tuần trước">‹ Tuần trước</button>
-          <button type="button" class="btn-pill primary" id="currentWeekBtn" title="Về tuần hiện tại">Tuần hiện tại</button>
-          <button type="button" class="btn-pill" id="nextWeekBtn" title="Xem tuần sau">Tuần sau ›</button>
-          <input type="date" id="datePickerJump" class="btn-pill" title="Nhảy tới ngày bất kỳ" style="padding: 4px 8px;">
+          <button type="button" class="btn-pill" id="prevWeekBtn" title="Xem tuần trước">‹ Trước</button>
+          <button type="button" class="btn-pill primary" id="currentWeekBtn" title="Về tuần hiện tại">Hôm nay</button>
+          <button type="button" class="btn-pill" id="nextWeekBtn" title="Xem tuần sau">Sau ›</button>
+          <input type="date" id="datePickerJump" class="btn-pill" title="Nhảy tới ngày bất kỳ" style="padding: 0 8px;">
 
           <div class="week-indicator">
             <span class="relative-label" id="relativeWeekLabel">TUẦN HIỆN TẠI</span>
@@ -1795,9 +2043,9 @@ legend {
         </div>
       </div>
 
-      <div class="toolbar-right" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn-pill" id="undoBtn" disabled title="Hoàn tác thao tác vừa rồi" style="opacity:0.55;">↩ Hoàn tác</button>
-        <button type="button" class="btn-pill" id="openCopyScheduleBtn" title="Sao chép buổi học, cả ngày hoặc cả tuần (kèm phát hiện trùng lịch)">📋 Sao chép lịch</button>
+      <div class="toolbar-right">
+        <button type="button" class="btn-pill" id="undoBtn" disabled title="Hoàn tác thao tác vừa rồi">Hoàn tác</button>
+        <button type="button" class="btn-pill" id="openCopyScheduleBtn" title="Sao chép buổi học, cả ngày hoặc cả tuần">Sao chép</button>
         <div class="view-mode-toggle" id="viewModeToggle">
           <button type="button" class="view-mode-btn active" data-mode="grid">Lưới</button>
           <button type="button" class="view-mode-btn" data-mode="agenda">Danh sách</button>
@@ -1807,39 +2055,30 @@ legend {
       </div>
     </div>
 
-    <!-- 3. VIEW 1: TIMETABLE SCHEDULE VIEW (Central Core: Directly connected to toolbar) -->
+    <!-- 3. VIEW 1: TIMETABLE SCHEDULE VIEW -->
     <main class="view-container active" id="scheduleView">
-      <!-- Grid Mode Display (Seamless unified grid) -->
       <div id="gridDisplayWrap" class="grid-wrap-seamless">
         <div class="schedule-header" id="scheduleHeader">
-          <div class="time-corner-icon">🕒</div>
-          <!-- Day header columns will be rendered here dynamically -->
-        </div>
-        <div class="schedule-body-scroll" id="scheduleBodyScroll">
-          <div class="schedule-body" id="scheduleGridBody">
-            <!-- Grid slots and cells rendered here dynamically -->
+          <div class="time-corner-icon" aria-hidden="true">
+            <svg class="ui-svg sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
           </div>
         </div>
+        <div class="schedule-body-scroll" id="scheduleBodyScroll">
+          <div class="schedule-body" id="scheduleGridBody"></div>
+        </div>
       </div>
 
-      <!-- Agenda / List Mode Display -->
       <div id="agendaDisplayWrap" style="display: none;">
-        <div class="agenda-list" id="agendaListContent">
-          <!-- Rendered dynamically -->
-        </div>
+        <div class="agenda-list" id="agendaListContent"></div>
       </div>
 
-      <!-- Day View Mode Display -->
       <div id="dayDisplayWrap" style="display: none;">
-        <div class="agenda-list" id="dayListContent" style="max-width: 650px;">
-          <!-- Rendered dynamically -->
-        </div>
+        <div class="agenda-list" id="dayListContent" style="max-width: 680px;"></div>
       </div>
 
-      <!-- Month Calendar Mode Display -->
       <div id="monthDisplayWrap" style="display: none;" class="month-calendar-wrap">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
-          <h3 id="monthViewHeading" style="margin:0; font-size:15px; font-weight:800;">Tháng 11 / 2026</h3>
+          <h3 id="monthViewHeading" style="margin:0; font-size:15px; font-weight:700;">Tháng 11 / 2026</h3>
           <div style="display:flex; gap:6px;">
             <button type="button" class="btn-pill" id="prevMonthBtn">‹ Tháng trước</button>
             <button type="button" class="btn-pill" id="nextMonthBtn">Tháng sau ›</button>
@@ -1852,39 +2091,47 @@ legend {
       </div>
     </main>
 
-    <!-- VIEW 2: SMART DASHBOARD -->
+    <!-- VIEW 2: SMART DASHBOARD (Hairline KPI Strip + 7/5 Operations Split) -->
     <section class="view-container" id="dashboardView">
       <div class="dashboard-grid">
         <div class="stat-card">
-          <div class="stat-icon" style="background: rgba(124, 58, 237, 0.15); color: #7c3aed;">📚</div>
+          <div class="stat-card-head">
+            <div class="stat-info"><h4>Môn đang học</h4></div>
+            <div class="stat-icon" aria-hidden="true"><svg class="ui-svg sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg></div>
+          </div>
           <div class="stat-info">
-            <h4>Môn đang học</h4>
             <div class="stat-value" id="dashSubjCount">0</div>
             <div class="stat-desc">Học kỳ hiện tại</div>
           </div>
         </div>
         <div class="stat-card">
-          <div class="stat-icon" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">⏱</div>
+          <div class="stat-card-head">
+            <div class="stat-info"><h4>Giờ học tuần này</h4></div>
+            <div class="stat-icon" aria-hidden="true"><svg class="ui-svg sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div>
+          </div>
           <div class="stat-info">
-            <h4>Giờ học tuần này</h4>
             <div class="stat-value" id="dashStudyHours">0h</div>
-            <div class="stat-desc">Dựa trên lịch học thực tế</div>
+            <div class="stat-desc">Tính theo thời lượng thực tế</div>
           </div>
         </div>
         <div class="stat-card">
-          <div class="stat-icon" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;">🎯</div>
+          <div class="stat-card-head">
+            <div class="stat-info"><h4>Buổi học kế tiếp</h4></div>
+            <div class="stat-icon" aria-hidden="true"><svg class="ui-svg sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></div>
+          </div>
           <div class="stat-info">
-            <h4>Buổi học kế tiếp</h4>
-            <div class="stat-value" id="dashNextClass" style="font-size: 16px;">Không có</div>
+            <div class="stat-value" id="dashNextClass" style="font-size: 15px; line-height: 1.35;">Không có</div>
             <div class="stat-desc" id="dashNextCountdown">--</div>
           </div>
         </div>
         <div class="stat-card">
-          <div class="stat-icon" style="background: rgba(239, 68, 68, 0.15); color: #ef4444;">📝</div>
+          <div class="stat-card-head">
+            <div class="stat-info"><h4>Bài tập chưa xong</h4></div>
+            <div class="stat-icon" aria-hidden="true"><svg class="ui-svg sm" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></div>
+          </div>
           <div class="stat-info">
-            <h4>Bài tập cần làm</h4>
             <div class="stat-value" id="dashPendingTasks">0</div>
-            <div class="stat-desc">Chưa hoàn thành</div>
+            <div class="stat-desc">Nhiệm vụ đang mở</div>
           </div>
         </div>
       </div>
@@ -1892,20 +2139,20 @@ legend {
       <div class="dashboard-sections">
         <div class="dash-card">
           <div class="dash-card-header">
-            <h3>📅 Lịch học hôm nay</h3>
-            <span class="btn-pill" id="dashTodayDateLabel">Hôm nay</span>
+            <h3>Lịch học hôm nay</h3>
+            <span class="sub-title-badge" id="dashTodayDateLabel">Hôm nay</span>
           </div>
           <div id="dashTodayList" class="agenda-events">
-            <p style="color:var(--text-muted); padding: 16px 0; text-align: center;">Hôm nay bạn không có lịch học!</p>
+            <div class="empty-state-box">Hôm nay bạn không có lịch học.</div>
           </div>
         </div>
 
         <div class="dash-card">
           <div class="dash-card-header">
-            <h3>⚠️ Hạn chót & Lịch thi sắp tới</h3>
+            <h3>Hạn chót &amp; Lịch thi sắp tới</h3>
           </div>
           <div id="dashUpcomingList" class="agenda-events">
-            <p style="color:var(--text-muted); padding: 16px 0; text-align: center;">Không có deadline nào sắp đến.</p>
+            <div class="empty-state-box">Không có deadline hoặc lịch thi sắp đến.</div>
           </div>
         </div>
       </div>
@@ -1915,74 +2162,208 @@ legend {
     <section class="view-container" id="tasksView">
       <div class="tasks-header">
         <div>
-          <h2>Quản lý Bài tập & Nhiệm vụ</h2>
-          <p style="font-size: 13px; color: var(--text-muted);">Theo dõi bài tập theo môn, đặt deadline và mức độ ưu tiên</p>
+          <h2>Bài tập &amp; Nhiệm vụ</h2>
+          <p style="font-size: 13px; color: var(--text-muted); margin-top: 2px;">Theo dõi bài tập theo môn học, hạn nộp và mức độ ưu tiên</p>
         </div>
         <button type="button" class="btn primary" id="openAddTaskModalBtn">+ Thêm bài tập</button>
       </div>
-      <div class="tasks-list" id="tasksListContainer">
-        <!-- Rendered dynamically -->
-      </div>
+      <div class="tasks-list" id="tasksListContainer"></div>
     </section>
 
     <!-- VIEW 4: EXAMS & MILESTONES -->
     <section class="view-container" id="examsView">
       <div class="tasks-header">
         <div>
-          <h2>Lịch thi & Sự kiện Quan trọng</h2>
-          <p style="font-size: 13px; color: var(--text-muted);">Quản lý ngày thi, phòng thi, số báo danh và đếm ngược</p>
+          <h2>Lịch thi &amp; Cột mốc</h2>
+          <p style="font-size: 13px; color: var(--text-muted); margin-top: 2px;">Quản lý ngày thi, phòng thi, số báo danh và nhắc lịch tự động</p>
         </div>
         <button type="button" class="btn primary" id="openAddExamModalBtn">+ Thêm lịch thi</button>
       </div>
-      <div class="tasks-list" id="examsListContainer">
-        <!-- Rendered dynamically -->
-      </div>
+      <div class="tasks-list" id="examsListContainer"></div>
     </section>
 
     <!-- VIEW 5: FOCUS / POMODORO -->
     <section class="view-container" id="focusView">
       <div class="pomodoro-container">
         <div class="pomo-tabs">
-          <button class="pomo-tab active" data-mins="25">Tập trung (25m)</button>
-          <button class="pomo-tab" data-mins="5">Nghỉ ngắn (5m)</button>
-          <button class="pomo-tab" data-mins="15">Nghỉ dài (15m)</button>
+          <button class="pomo-tab active" data-mins="25">Tập trung (25p)</button>
+          <button class="pomo-tab" data-mins="5">Nghỉ ngắn (5p)</button>
+          <button class="pomo-tab" data-mins="15">Nghỉ dài (15p)</button>
         </div>
         <div class="pomo-timer-display" id="pomoDisplay">25:00</div>
         <div class="pomo-controls">
           <button class="pomo-btn start" id="pomoStartBtn">Bắt đầu</button>
           <button class="pomo-btn reset" id="pomoResetBtn">Đặt lại</button>
         </div>
-        <p style="color:var(--text-muted); font-size:13px; margin-top:24px;">
-          Âm thanh chuông báo tự động kích hoạt khi hết giờ.
+        <p style="color:var(--text-subtle); font-size:12.5px; margin-top:20px;">
+          Chuông báo nhẹ tự động phát khi hoàn tất phiên tập trung.
         </p>
       </div>
     </section>
 
-    <!-- VIEW 6: SETTINGS & UNIVERSAL CONFIG -->
+    <!-- VIEW 6: AUTOMATED FAP INTEGRATION HUB -->
+    <section class="view-container" id="fapSyncView">
+      <div class="fap-hub-wrap">
+        <div class="fap-status-banner">
+          <div style="display:grid; gap:6px;">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <h2 style="font-size:18px; font-weight:700; letter-spacing:-0.02em; margin:0;">Kết nối &amp; Đồng bộ Tự động FAP FPT</h2>
+              <span class="fap-status-badge" id="fapStatusBadge" data-state="disconnected">
+                <span class="dot"></span>
+                <span id="fapStatusLabel">Chưa kết nối</span>
+              </span>
+            </div>
+            <p style="font-size:12.5px; color:var(--text-muted); margin:0; max-width:62ch;">
+              Đồng bộ tự động lịch học đa tuần và lịch thi từ <code>fap.fpt.edu.vn</code> qua phiên trình duyệt đã xác thực của bạn. Chỉ đọc, không lưu mật khẩu FAP, không ghi đè dữ liệu cá nhân.
+            </p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn primary" id="fapSyncNowBtn">Đồng bộ ngay</button>
+            <button type="button" class="btn" id="fapOpenPortalBtn">Mở FAP để đăng nhập</button>
+            <button type="button" class="btn" id="fapReconnectBtn">Kết nối lại</button>
+            <button type="button" class="btn danger" id="fapDisconnectBtn" style="display:none;">Ngắt kết nối</button>
+          </div>
+        </div>
+
+        <div id="fapErrorBanner" style="display:none; background:var(--danger-bg); border:1px solid rgba(239,68,68,0.35); color:var(--danger); border-radius:var(--radius-md); padding:12px 14px; font-size:12.5px; line-height:1.5;"></div>
+
+        <div class="dashboard-grid" style="margin-bottom:0;">
+          <div class="stat-card">
+            <div class="stat-info">
+              <h4>Tài khoản FAP liên kết</h4>
+              <div class="stat-value" id="fapLinkedStudent" style="font-size:15px;">Chưa liên kết</div>
+              <div class="stat-desc" id="fapLinkedCampus">Hiển thị mã định danh an toàn</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-info">
+              <h4>Đồng bộ gần nhất</h4>
+              <div class="stat-value mono-data" id="fapLastSyncText" style="font-size:14px;">Chưa đồng bộ</div>
+              <div class="stat-desc" id="fapExtDetectedText">Đang kiểm tra tiện ích kết nối...</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-info">
+              <h4>Buổi học từ FAP</h4>
+              <div class="stat-value" id="fapSyncedSessionsCount">0</div>
+              <div class="stat-desc">Phân tách độc lập với lịch cá nhân</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-info">
+              <h4>Lịch thi từ FAP</h4>
+              <div class="stat-value" id="fapSyncedExamsCount">0</div>
+              <div class="stat-desc">Tự động cập nhật vào mục Lịch thi</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fap-grid-two">
+          <div class="dash-card">
+            <div class="dash-card-header">
+              <h3>Cấu hình Đồng bộ Thông minh</h3>
+            </div>
+            <form id="fapSettingsForm" style="display:grid; gap:14px;">
+              <label style="display:flex; align-items:center; gap:10px; font-size:13px; cursor:pointer;">
+                <input type="checkbox" id="fapAutoSyncToggle" checked style="width:16px; height:16px; accent-color:var(--primary);">
+                <span>Tự động kiểm tra và đồng bộ cập nhật FAP khi mở TKB</span>
+              </label>
+
+              <div class="add-two-col-mobile" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                <label style="display:grid; gap:5px; font-size:12.5px;">Chu kỳ kiểm tra nền (Extension)
+                  <select id="fapAutoIntervalSelect">
+                    <option value="15">Mỗi 15 phút</option>
+                    <option value="30" selected>Mỗi 30 phút</option>
+                    <option value="60">Mỗi 1 giờ</option>
+                    <option value="180">Mỗi 3 giờ</option>
+                  </select>
+                </label>
+                <label style="display:grid; gap:5px; font-size:12.5px;">Xử lý xung đột FAP &amp; TKB
+                  <select id="fapConflictPolicySelect">
+                    <option value="preserve_user_edits" selected>Bảo toàn chỉnh sửa cá nhân trên TKB</option>
+                    <option value="prefer_fap">Ưu tiên dữ liệu mới nhất từ FAP</option>
+                  </select>
+                </label>
+              </div>
+
+              <div style="display:flex; justify-content:flex-end;">
+                <button type="submit" class="btn primary" id="fapSaveSettingsBtn">Lưu cấu hình đồng bộ</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="dash-card">
+            <div class="dash-card-header">
+              <h3>Thiết lập Tiện ích Kết nối (1 lần)</h3>
+            </div>
+            <div style="font-size:12.5px; color:var(--text-muted); display:grid; gap:10px; line-height:1.55;">
+              <p style="margin:0;">
+                Vì <code>fap.fpt.edu.vn</code> được bảo vệ bởi <b>Cloudflare Turnstile</b> và <b>Google/FEID SSO</b> (không có REST API công khai), QLHT sử dụng <b>Tiện ích QLHT FAP Connector (Manifest V3)</b> chạy trực tiếp trên phiên trình duyệt đã đăng nhập hợp lệ của bạn — loại bỏ hoàn toàn việc copy-paste.
+              </p>
+              <ol style="padding-left:18px; display:grid; gap:6px; color:var(--text-main);">
+                <li>Mở <code>chrome://extensions</code> hoặc <code>edge://extensions</code> và bật <b>Developer mode</b>.</li>
+                <li>Chọn <b>Load unpacked</b> → trỏ tới thư mục <code>fap-extension</code> trong dự án TKB.</li>
+                <li>Đăng nhập <code>fap.fpt.edu.vn</code> bình thường, sau đó bấm <b>Đồng bộ ngay</b> ở trên.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-card">
+          <div class="dash-card-header">
+            <h3>Nhật ký Đồng bộ FAP</h3>
+            <button type="button" class="btn" id="fapRefreshLogsBtn" style="padding:4px 10px; font-size:12px;">Làm mới</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="fap-log-table">
+              <thead>
+                <tr>
+                  <th>Thời điểm</th>
+                  <th>Nguồn</th>
+                  <th>Trạng thái</th>
+                  <th>Chi tiết cập nhật</th>
+                </tr>
+              </thead>
+              <tbody id="fapSyncLogsBody">
+                <tr>
+                  <td colspan="4" style="text-align:center; color:var(--text-muted); padding:20px;">Chưa có phiên đồng bộ FAP nào được ghi nhận.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 7: SETTINGS & UNIVERSAL CONFIG -->
     <section class="view-container" id="settingsView">
-      <div class="dash-card" style="max-width: 700px; margin: 0 auto;">
-        <h2 style="margin-bottom: 20px;">Cài đặt & Tùy biến Hệ thống (Universal Student Planner)</h2>
-        
+      <div class="dash-card" style="max-width: 720px; width: 100%; margin: 0 auto;">
+        <div class="dash-card-header">
+          <h2 style="font-size:17px; font-weight:700; margin:0;">Cài đặt &amp; Tùy biến Hệ thống</h2>
+        </div>
+
         <form id="settingsForm" style="display: grid; gap: 16px;">
-          <label>Trường / Cơ sở đào tạo
-            <select id="setUniversity">
-              <option value="Đại học FPT">Đại học FPT</option>
-              <option value="Đại học Bách Khoa">Đại học Bách Khoa</option>
-              <option value="Đại học Quốc Gia">Đại học Quốc Gia</option>
-              <option value="Đại học Kinh Tế">Đại học Kinh Tế</option>
-              <option value="Đại học Ngoại Thương">Đại học Ngoại Thương</option>
-              <option value="Trường Đại học khác">Trường Đại học khác</option>
-              <option value="Trường Cao đẳng">Trường Cao đẳng</option>
-              <option value="Học sinh Phổ thông">Học sinh Phổ thông</option>
-              <option value="Người học tự do">Người học tự do / Cá nhân</option>
-            </select>
-          </label>
+          <div class="add-two-col-mobile" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <label style="display:grid; gap:5px; font-size:12.5px; font-weight:500;">Trường / Cơ sở đào tạo
+              <select id="setUniversity">
+                <option value="Đại học FPT">Đại học FPT</option>
+                <option value="Đại học Bách Khoa">Đại học Bách Khoa</option>
+                <option value="Đại học Quốc Gia">Đại học Quốc Gia</option>
+                <option value="Đại học Kinh Tế">Đại học Kinh Tế</option>
+                <option value="Đại học Ngoại Thương">Đại học Ngoại Thương</option>
+                <option value="Trường Đại học khác">Trường Đại học khác</option>
+                <option value="Trường Cao đẳng">Trường Cao đẳng</option>
+                <option value="Học sinh Phổ thông">Học sinh Phổ thông</option>
+                <option value="Người học tự do">Người học tự do / Cá nhân</option>
+              </select>
+            </label>
 
-          <label>Tên Học kỳ / Giai đoạn
-            <input type="text" id="setSemester" placeholder="VD: Fall 2026, Học kỳ 1...">
-          </label>
+            <label style="display:grid; gap:5px; font-size:12.5px; font-weight:500;">Tên Học kỳ / Giai đoạn
+              <input type="text" id="setSemester" placeholder="VD: Fall 2026, Học kỳ 1...">
+            </label>
+          </div>
 
-          <label>Chế độ giao diện (Theme)
+          <label style="display:grid; gap:5px; font-size:12.5px; font-weight:500;">Chế độ giao diện (Theme)
             <select id="setTheme">
               <option value="dark">Tối (Dark Mode - QLHT Slate)</option>
               <option value="light">Sáng (Light Mode - Modern Clean)</option>
@@ -1991,35 +2372,36 @@ legend {
           </label>
 
           <fieldset>
-            <legend>Cloud Sync, Lịch sử &amp; Sao lưu Server</legend>
-            <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:8px;">
-              <button type="button" class="btn primary" id="openNotifSettingsBtn">🔔 Cài đặt Thông báo &amp; Nhắc lịch</button>
-              <button type="button" class="btn" id="openCloudBackupsBtn">☁️ Sao lưu &amp; Khôi phục Cloud</button>
-              <button type="button" class="btn" id="openAuditHistoryBtn">🕒 Lịch sử chỉnh sửa</button>
-              <button type="button" class="btn" id="openAccountSecSettingsBtn">🛡️ Bảo mật &amp; Phiên thiết bị</button>
+            <legend>Đồng bộ FAP, Cloud &amp; Bảo mật</legend>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+              <button type="button" class="btn primary" id="openFapSyncFromSettingsBtn">Quản lý Kết nối FAP</button>
+              <button type="button" class="btn" id="openNotifSettingsBtn">Thông báo &amp; Nhắc lịch</button>
+              <button type="button" class="btn" id="openCloudBackupsBtn">Sao lưu &amp; Khôi phục Cloud</button>
+              <button type="button" class="btn" id="openAuditHistoryBtn">Lịch sử chỉnh sửa</button>
+              <button type="button" class="btn" id="openAccountSecSettingsBtn">Bảo mật &amp; Thiết bị</button>
             </div>
           </fieldset>
 
           <fieldset>
-            <legend>Sao lưu &amp; Đồng bộ lịch ngoài</legend>
-            <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:8px;">
-              <button type="button" class="btn primary" id="openPhoneSyncSettingsBtn">📱 Chuyển lịch sang Điện thoại (Không cần Server)</button>
-              <button type="button" class="btn" id="exportIcsBtn">📅 Xuất ra Google/Apple Calendar (.ics)</button>
-              <button type="button" class="btn" id="exportJsonBtn">💾 Xuất sao lưu JSON</button>
-              <button type="button" class="btn" id="importJsonBtn">📂 Nhập sao lưu JSON</button>
+            <legend>Xuất nhập dữ liệu &amp; Thiết bị di động</legend>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+              <button type="button" class="btn" id="openPhoneSyncSettingsBtn">Chuyển lịch sang Điện thoại (QR / Link)</button>
+              <button type="button" class="btn" id="exportIcsBtn">Xuất Google / Apple Calendar (.ics)</button>
+              <button type="button" class="btn" id="exportJsonBtn">Xuất sao lưu JSON</button>
+              <button type="button" class="btn" id="importJsonBtn">Nhập sao lưu JSON</button>
               <input type="file" id="jsonFileInput" accept=".json,application/json" hidden>
             </div>
           </fieldset>
 
-          <fieldset style="border-color: var(--danger);">
+          <fieldset style="border-color: rgba(239, 68, 68, 0.35);">
             <legend style="color: var(--danger);">Vùng nguy hiểm</legend>
-            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 10px;">
+            <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 10px;">
               Xóa toàn bộ thời khóa biểu và dữ liệu học tập đã lưu trên trình duyệt này.
             </p>
             <button type="button" class="btn danger" id="wipeDataBtn">Xóa sạch toàn bộ dữ liệu</button>
           </fieldset>
 
-          <div style="text-align: right; margin-top: 10px;">
+          <div style="text-align: right; margin-top: 6px;">
             <button type="submit" class="btn primary">Lưu cấu hình</button>
           </div>
         </form>
@@ -2027,8 +2409,8 @@ legend {
     </section>
   </div>
 
-  <!-- FLOATING ACTION BUTTON (QUICK ADD) -->
-  <button class="fab-btn" id="fabAddBtn" title="Thêm lịch nhanh">+</button>
+  <!-- FLOATING ACTION BUTTON (Mobile Only) -->
+  <button class="fab-btn" id="fabAddBtn" title="Thêm lịch nhanh" aria-label="Thêm lịch nhanh">+</button>
 </div>
 
 <!-- ==========================================================================
@@ -4862,10 +5244,10 @@ legend {
     document.documentElement.setAttribute('data-theme', effective);
     if ($('setTheme')) $('setTheme').value = chosen;
     if ($('themeBtnText')) {
-      $('themeBtnText').textContent = chosen === 'auto' ? '🌓 Auto Mode' : (chosen === 'light' ? '☀ Light Mode' : '🌙 Dark Mode');
+      $('themeBtnText').textContent = chosen === 'auto' ? 'Tự động' : (chosen === 'light' ? 'Giao diện sáng' : 'Giao diện tối');
     }
     if ($('themeBtnIcon')) {
-      $('themeBtnIcon').textContent = chosen === 'auto' ? '🌓' : (chosen === 'light' ? '🌙' : '☀');
+      $('themeBtnIcon').textContent = chosen === 'auto' ? 'Auto' : (chosen === 'light' ? 'Light' : 'Dark');
     }
     if (persist) {
       if (!appState.settings) appState.settings = {};
@@ -4948,12 +5330,12 @@ legend {
   function stripEntityPayload(entityType, obj) {
     const out = {};
     const fields = entityType === 'course'
-      ? ['id', 'courseId', 'name', 'code', 'color', 'lecturer', 'from', 'to']
+      ? ['id', 'courseId', 'name', 'code', 'color', 'lecturer', 'from', 'to', 'source', 'fapCode']
       : entityType === 'rule'
-        ? ['id', 'sid', 'courseId', 'wd', 'slot', 'room', 'lecturer', 'notes', 'from', 'to', 'skip', 'moved', 'src', 'detachedColor', 'detachedCourse']
+        ? ['id', 'sid', 'courseId', 'wd', 'slot', 'timeMode', 'startTime', 'endTime', 'room', 'lecturer', 'notes', 'from', 'to', 'skip', 'moved', 'src', 'source', 'fapKey', 'fapAttendance', 'fapMeetUrl', 'userEditedFields', 'detachedColor', 'detachedCourse']
         : entityType === 'task'
           ? ['id', 'title', 'sid', 'courseId', 'deadline', 'priority', 'completed', 'reminderOffsets', 'notes']
-          : ['id', 'subjectName', 'sid', 'courseId', 'date', 'time', 'durationMin', 'room', 'seat', 'notes', 'reminderOffsets'];
+          : ['id', 'subjectName', 'sid', 'courseId', 'date', 'time', 'durationMin', 'room', 'seat', 'notes', 'reminderOffsets', 'source', 'fapExamKey'];
     for (const k of fields) {
       if (obj[k] !== undefined) out[k] = clone(obj[k]);
     }
@@ -5768,8 +6150,8 @@ legend {
   function renderHeaderDays() {
     const today = todayKey();
     const days = [0, 1, 2, 3, 4, 5, 6].map(i => addDays(currentMonday, i));
-    
-    let html = '<div class="time-corner-icon">🕒</div>';
+
+    let html = '<div class="time-corner-icon" aria-hidden="true"><svg class="ui-svg sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div>';
     days.forEach((d, i) => {
       const isToday = (d === today);
       const dayNum = d.split('-')[2];
@@ -5817,13 +6199,15 @@ legend {
 
   function renderClassCard(o) {
     const sub = subj(o.rule.sid) || subj(o.rule.courseId) || o.rule.detachedCourse || {};
-    const color = normalizeHexColor(sub.color || o.color) || '#7c3aed';
+    const color = normalizeHexColor(sub.color || o.color) || '#2563eb';
     const cp = getContrastPaletteForBg(color);
     const isCustom = o.timeMode === 'custom';
+    const isFap = o.rule && o.rule.source === 'fap';
     const slotTime = DEFAULT_SLOTS[o.slot - 1] || ['07:00', '08:30'];
     const startStr = isCustom ? o.startTime : slotTime[0];
     const endStr = isCustom ? o.endTime : slotTime[1];
     const timeStr = `${startStr} – ${endStr}`;
+    const metaLine = [o.room ? `Phòng ${o.room}` : '', o.lecturer || ''].filter(Boolean).join(' · ');
     const tipParts = [o.name, o.code, timeStr, o.room, o.lecturer, o.notes].filter(Boolean);
 
     // Proportional height & offset for custom time mode so 08:00-09:45 (105m) vs 18:00-19:30 (90m) reflect actual duration
@@ -5837,21 +6221,24 @@ legend {
       customVisualStyle = `height: auto; min-height: ${minHeightPx}px; ${offsetPx > 0 ? `margin-top: ${offsetPx}px;` : ''}`;
     }
 
+    const attMap = { attended: 'Có mặt', absent: 'Vắng', not_yet: 'FAP' };
+    const fapBadge = isFap ? `<span class="fap-src-tag">${esc(attMap[o.rule.fapAttendance] || 'FAP')}</span>` : '';
+
     return `
       <button type="button" class="class-pill ${isCustom ? 'custom-time-pill' : ''}" draggable="true"
               style="background: ${color}; color: ${cp.text}; --pill-text: ${cp.text}; --pill-sub: ${cp.subText}; --pill-border: ${cp.border}; --pill-badge-bg: ${cp.badgeBg}; --pill-badge-text: ${cp.badgeText}; ${customVisualStyle}" 
               data-rule="${o.rule.id}" data-date="${o.date}" data-slot="${o.slot}" data-time-mode="${o.timeMode || 'fpt'}" data-start-time="${esc(startStr)}" data-end-time="${esc(endStr)}" data-course-id="${esc(o.courseId || '')}" title="${esc(tipParts.join(' · '))} (Kéo thả để di chuyển)">
         <div class="title-row">
-          <span class="subj-icon">🎓</span>
           <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(o.name)}</span>
         </div>
         <div class="details-row">
-          <span>${isCustom ? '⏱ ' : ''}${timeStr}</span>
-          <span>${o.room ? '📍 ' + esc(o.room) : ''}${o.lecturer ? (o.room ? ' · ' : '') + '👤 ' + esc(o.lecturer) : ''}</span>
-          <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
+          <span class="pill-time-line">${timeStr}</span>
+          ${metaLine ? `<span class="pill-meta-line">${esc(metaLine)}</span>` : ''}
+          <div class="pill-badges-row">
             ${o.code ? `<span class="code-badge">${esc(o.code)}</span>` : ''}
+            ${fapBadge}
             ${isCustom ? `<span class="custom-mode-badge">Tự chỉnh · ${o.durationMins}p</span>` : ''}
-            ${o.hasOverlap ? `<span class="overlap-warn-badge">⚠️ Trùng giờ</span>` : ''}
+            ${o.hasOverlap ? `<span class="overlap-warn-badge">Trùng giờ</span>` : ''}
           </div>
         </div>
       </button>
@@ -5860,27 +6247,29 @@ legend {
 
   function renderAgendaItemCard(o, interactive = true) {
     const sub = subj(o.rule.sid) || subj(o.rule.courseId) || o.rule.detachedCourse || {};
-    const color = normalizeHexColor(sub.color || o.color) || '#7c3aed';
+    const color = normalizeHexColor(sub.color || o.color) || '#2563eb';
     const cp = getContrastPaletteForBg(color);
     const isCustom = o.timeMode === 'custom';
+    const isFap = o.rule && o.rule.source === 'fap';
     const slotTime = DEFAULT_SLOTS[o.slot - 1] || ['07:00', '08:30'];
     const startStr = isCustom ? o.startTime : slotTime[0];
     const endStr = isCustom ? o.endTime : slotTime[1];
     const attrs = interactive ? `data-rule="${o.rule.id}" data-date="${o.date}"` : '';
     const extraMeta = [
-      o.room ? `📍 ${esc(o.room)}` : '📍 Chưa có phòng',
-      isCustom ? `⏱ Giờ tự chỉnh (${o.durationMins}p)` : `Tiết ${o.slot}`,
-      o.lecturer ? `👤 ${esc(o.lecturer)}` : '',
-      o.notes ? `📝 ${esc(o.notes)}` : ''
+      o.room ? `Phòng ${esc(o.room)}` : 'Chưa có phòng',
+      isCustom ? `Giờ tự chỉnh (${o.durationMins}p)` : `Tiết ${o.slot}`,
+      o.lecturer ? esc(o.lecturer) : '',
+      isFap ? 'Đồng bộ FAP' : '',
+      o.notes ? esc(o.notes) : ''
     ].filter(Boolean).join(' · ');
 
     return `
-      <div class="agenda-item" style="--subj-color: ${color}; border-left: 5px solid ${color};" ${attrs}>
+      <div class="agenda-item" ${attrs}>
         <div class="agenda-item-left">
-          <span class="agenda-item-title" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <span style="width:10px; height:10px; border-radius:50%; background:${color}; display:inline-block; flex-shrink:0;"></span>
+          <span class="agenda-item-title" style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+            <span style="width:9px; height:9px; border-radius:50%; background:${color}; display:inline-block; flex-shrink:0;"></span>
             <span>${esc(o.name)}</span>
-            ${o.code ? `<span style="font-size:11px; padding:1px 6px; border-radius:4px; background:${color}; color:${cp.text}; border:1px solid ${cp.border}; font-weight:700;">${esc(o.code)}</span>` : ''}
+            ${o.code ? `<span style="font-family:var(--font-mono); font-size:10.5px; padding:1px 6px; border-radius:4px; background:${color}; color:${cp.text}; border:1px solid ${cp.border}; font-weight:600;">${esc(o.code)}</span>` : ''}
           </span>
           <span class="agenda-item-sub">${extraMeta}</span>
         </div>
@@ -6084,10 +6473,14 @@ legend {
     let upHtml = '';
     upcomingExams.forEach(e => {
       upHtml += `
-        <div class="agenda-item" style="--subj-color: #ef4444;">
+        <div class="agenda-item">
           <div class="agenda-item-left">
-            <span class="agenda-item-title">🎯 Thi: ${esc(e.subjectName || 'Môn học')}</span>
-            <span class="agenda-item-sub">📍 Phòng: ${esc(e.room || '--')} ${e.seat ? '· ' + esc(e.seat) : ''}</span>
+            <span class="agenda-item-title" style="display:flex; align-items:center; gap:7px;">
+              <span style="width:8px; height:8px; border-radius:50%; background:var(--danger); flex-shrink:0;"></span>
+              <span>Thi: ${esc(e.subjectName || 'Môn học')}</span>
+              ${e.source === 'fap' ? '<span class="task-priority" style="background:var(--primary-light); color:var(--primary);">FAP</span>' : ''}
+            </span>
+            <span class="agenda-item-sub">Phòng ${esc(e.room || '--')}${e.seat ? ' · ' + esc(e.seat) : ''}</span>
           </div>
           <div class="agenda-item-time">${shown(e.date)} ${e.time}</div>
         </div>
@@ -6095,16 +6488,19 @@ legend {
     });
     upcomingTasks.forEach(t => {
       upHtml += `
-        <div class="agenda-item" style="--subj-color: #f59e0b;">
+        <div class="agenda-item">
           <div class="agenda-item-left">
-            <span class="agenda-item-title">📝 ${esc(t.title)}</span>
-            <span class="agenda-item-sub">${(t.priority || 'medium').toUpperCase()} priority</span>
+            <span class="agenda-item-title" style="display:flex; align-items:center; gap:7px;">
+              <span style="width:8px; height:8px; border-radius:50%; background:var(--warning); flex-shrink:0;"></span>
+              <span>${esc(t.title)}</span>
+            </span>
+            <span class="agenda-item-sub">Mức ưu tiên: ${(t.priority || 'medium').toUpperCase()}</span>
           </div>
           <div class="agenda-item-time">${t.deadline ? t.deadline.replace('T', ' ') : 'Sớm'}</div>
         </div>
       `;
     });
-    $('dashUpcomingList').innerHTML = upHtml || '<p style="color:var(--text-muted); padding:16px 0; text-align:center;">Không có deadline hay lịch thi nào sắp tới.</p>';
+    $('dashUpcomingList').innerHTML = upHtml || '<div class="empty-state-box">Không có hạn chót hoặc lịch thi sắp tới.</div>';
   }
 
   // ==========================================================================
@@ -6112,7 +6508,7 @@ legend {
   // ==========================================================================
   function renderTasks() {
     if (!appState.tasks.length) {
-      $('tasksListContainer').innerHTML = '<p style="color:var(--text-muted); text-align:center; padding:30px;">Chưa có bài tập nào. Bấm "+ Thêm bài tập" để tạo mới!</p>';
+      $('tasksListContainer').innerHTML = '<div class="empty-state-box">Chưa có bài tập nào. Nhấn <b>+ Thêm bài tập</b> để tạo nhiệm vụ mới.</div>';
       return;
     }
     let html = '';
@@ -6124,12 +6520,12 @@ legend {
           <div class="task-content">
             <div class="task-title">${esc(t.title)}</div>
             <div class="task-meta">
-              ${sub.name ? `<span>📚 ${esc(sub.name)}</span>` : ''}
-              ${t.deadline ? `<span>⏰ Hạn: ${t.deadline.replace('T', ' ')}</span>` : ''}
+              ${sub.name ? `<span>Môn: ${esc(sub.name)}</span>` : ''}
+              ${t.deadline ? `<span class="mono-data">Hạn: ${t.deadline.replace('T', ' ')}</span>` : ''}
               <span class="task-priority priority-${t.priority}">${t.priority}</span>
             </div>
           </div>
-          <button type="button" class="btn danger" style="padding:4px 8px; font-size:12px;" data-action="deleteTask">Xóa</button>
+          <button type="button" class="btn danger" style="padding:4px 9px; font-size:12px;" data-action="deleteTask">Xóa</button>
         </div>
       `;
     });
@@ -6141,7 +6537,7 @@ legend {
   // ==========================================================================
   function renderExams() {
     if (!appState.exams.length) {
-      $('examsListContainer').innerHTML = '<p style="color:var(--text-muted); text-align:center; padding:30px;">Chưa có lịch thi nào. Bấm "+ Thêm lịch thi" để ghi lại!</p>';
+      $('examsListContainer').innerHTML = '<div class="empty-state-box">Chưa có lịch thi nào. Nhấn <b>+ Thêm lịch thi</b> hoặc đồng bộ tự động từ <b>FAP</b>.</div>';
       return;
     }
     const today = todayKey();
@@ -6149,18 +6545,22 @@ legend {
     appState.exams.forEach(e => {
       const isPast = e.date < today;
       html += `
-        <div class="task-item" style="border-left: 4px solid #ef4444;" data-exam-id="${e.id}">
+        <div class="task-item" data-exam-id="${e.id}">
+          <span style="width:9px; height:9px; border-radius:50%; background:${isPast ? 'var(--text-subtle)' : 'var(--danger)'}; flex-shrink:0;"></span>
           <div class="task-content">
-            <div class="task-title">🎯 ${esc(e.subjectName || 'Môn thi')}</div>
+            <div class="task-title" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span>${esc(e.subjectName || 'Môn thi')}</span>
+              ${e.source === 'fap' ? '<span class="task-priority" style="background:var(--primary-light); color:var(--primary);">FAP</span>' : ''}
+            </div>
             <div class="task-meta">
-              <span>📅 ${shown(e.date)} lúc ${e.time}</span>
-              ${e.room ? `<span>📍 Phòng: ${esc(e.room)}</span>` : ''}
-              ${e.seat ? `<span>🪑 ${esc(e.seat)}</span>` : ''}
-              ${e.notes ? `<span>📝 ${esc(e.notes)}</span>` : ''}
-              ${isPast ? '<span class="task-priority" style="background:var(--border);">Đã qua</span>' : '<span class="task-priority priority-high">Sắp thi</span>'}
+              <span class="mono-data">${shown(e.date)} · ${e.time}</span>
+              ${e.room ? `<span>Phòng ${esc(e.room)}</span>` : ''}
+              ${e.seat ? `<span>${esc(e.seat)}</span>` : ''}
+              ${e.notes ? `<span>${esc(e.notes)}</span>` : ''}
+              ${isPast ? '<span class="task-priority" style="background:var(--bg-hover); color:var(--text-muted);">Đã qua</span>' : '<span class="task-priority priority-high">Sắp thi</span>'}
             </div>
           </div>
-          <button type="button" class="btn danger" style="padding:4px 8px; font-size:12px;" data-action="deleteExam">Xóa</button>
+          <button type="button" class="btn danger" style="padding:4px 9px; font-size:12px;" data-action="deleteExam">Xóa</button>
         </div>
       `;
     });
@@ -7459,6 +7859,559 @@ legend {
     }
   }
 
+  // ==========================================================================
+  // AUTOMATED FAP INTEGRATION LAYER (Decoupled, Conflict-Safe, Read-Only)
+  // Pipeline: CONNECT -> AUTHENTICATE -> FETCH -> PARSE -> VALIDATE -> SYNC -> DISPLAY
+  // ==========================================================================
+  const FapSyncManager = {
+    state: {
+      status: 'disconnected', // disconnected | connected | syncing | synced | failed
+      extensionDetected: false,
+      extensionVersion: '',
+      student: { rollNumber: '', campus: '', displayLabel: '' },
+      autoSyncEnabled: true,
+      autoSyncIntervalMin: 30,
+      conflictPolicy: 'preserve_user_edits',
+      lastSyncAt: null,
+      lastError: '',
+      lastStats: {},
+      logs: []
+    },
+    _pendingRequestId: '',
+    _pendingTimer: null,
+    _initialized: false,
+
+    _storageKey() {
+      return getScopedKey('qlht-fap-sync-state');
+    },
+
+    _loadLocalMeta() {
+      try {
+        const raw = localStorage.getItem(this._storageKey());
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            this.state = {
+              ...this.state,
+              ...parsed,
+              // Never carry transient 'syncing' across page reload
+              status: parsed.status === 'syncing' ? (parsed.lastSyncAt ? 'synced' : 'disconnected') : (parsed.status || 'disconnected'),
+              logs: Array.isArray(parsed.logs) ? parsed.logs.slice(0, 30) : []
+            };
+          }
+        }
+      } catch (e) {}
+    },
+
+    _saveLocalMeta() {
+      try {
+        const safeObj = {
+          status: this.state.status,
+          student: this.state.student,
+          autoSyncEnabled: Boolean(this.state.autoSyncEnabled),
+          autoSyncIntervalMin: Number(this.state.autoSyncIntervalMin) || 30,
+          conflictPolicy: this.state.conflictPolicy || 'preserve_user_edits',
+          lastSyncAt: this.state.lastSyncAt,
+          lastError: this.state.lastError,
+          lastStats: this.state.lastStats,
+          logs: (this.state.logs || []).slice(0, 30)
+        };
+        localStorage.setItem(this._storageKey(), JSON.stringify(safeObj));
+      } catch (e) {}
+    },
+
+    _appendLog(entry) {
+      const logItem = {
+        id: 'flog_' + uid(),
+        createdAt: new Date().toISOString(),
+        trigger: entry.trigger || 'manual',
+        status: entry.status || 'synced',
+        summary: entry.summary || '',
+        error: entry.error || ''
+      };
+      this.state.logs = [logItem, ...(this.state.logs || [])].slice(0, 30);
+      this._saveLocalMeta();
+    },
+
+    mergePayloadIntoAppState(payload, conflictPolicy = 'preserve_user_edits') {
+      const nowIso = new Date().toISOString();
+      const sessions = Array.isArray(payload && payload.sessions) ? payload.sessions : [];
+      const examsIn = Array.isArray(payload && payload.exams) ? payload.exams : [];
+      const stats = {
+        coursesAdded: 0,
+        sessionsAdded: 0,
+        sessionsUpdated: 0,
+        sessionsRemoved: 0,
+        sessionsUnchanged: 0,
+        examsAdded: 0,
+        examsUpdated: 0,
+        conflictsPreserved: 0
+      };
+
+      const findOrCreateCourse = (code, name, lecturer) => {
+        const cu = String(code || '').trim().toUpperCase();
+        let found = appState.subjects.find(s => String(s.code || '').toUpperCase() === cu && s.source === 'fap')
+          || appState.subjects.find(s => String(s.code || '').toUpperCase() === cu);
+        if (found) return found;
+        const cid = 'fapc_' + cu.toLowerCase().replace(/[^a-z0-9]/g, '') + '_' + uid().slice(0, 4);
+        const created = {
+          id: cid,
+          courseId: cid,
+          name: name || cu,
+          code: cu,
+          color: autoAssignCourseColor(),
+          lecturer: lecturer || '',
+          source: 'fap',
+          fapSyncedAt: nowIso
+        };
+        appState.subjects.push(created);
+        stats.coursesAdded += 1;
+        return created;
+      };
+
+      const existingFapRules = new Map();
+      appState.rules.forEach(r => {
+        if (r && r.source === 'fap' && r.fapKey) existingFapRules.set(r.fapKey, r);
+      });
+      const incomingKeys = new Set();
+
+      for (const sess of sessions) {
+        if (!sess || !sess.code || !sess.date || !sess.slot) continue;
+        const fapKey = String(sess.fapKey || `fap:${sess.code}:${sess.date}:s${sess.slot}`);
+        incomingKeys.add(fapKey);
+        const sub = findOrCreateCourse(sess.code, sess.name || sess.code, sess.lecturer || '');
+        const wd = weekdayOf(sess.date);
+        const slot = Math.max(1, Math.min(8, Number(sess.slot) || 1));
+
+        const existing = existingFapRules.get(fapKey);
+        if (existing) {
+          const edited = new Set(existing.userEditedFields || []);
+          let changed = false;
+          if ((existing.room || '') !== (sess.room || '')) {
+            if (conflictPolicy === 'preserve_user_edits' && edited.has('room')) {
+              stats.conflictsPreserved += 1;
+            } else {
+              existing.room = sess.room || '';
+              changed = true;
+            }
+          }
+          if (sess.lecturer && (existing.lecturer || '') !== sess.lecturer) {
+            if (conflictPolicy === 'preserve_user_edits' && edited.has('lecturer')) {
+              stats.conflictsPreserved += 1;
+            } else {
+              existing.lecturer = sess.lecturer;
+              changed = true;
+            }
+          }
+          if ((existing.fapAttendance || '') !== (sess.attendance || 'not_yet')) {
+            existing.fapAttendance = sess.attendance || 'not_yet';
+            changed = true;
+          }
+          if (sess.meetUrl && (existing.fapMeetUrl || '') !== sess.meetUrl) {
+            existing.fapMeetUrl = sess.meetUrl;
+            changed = true;
+          }
+          existing.fapSyncedAt = nowIso;
+          if (changed) stats.sessionsUpdated += 1;
+          else stats.sessionsUnchanged += 1;
+        } else {
+          // Respect existing personal schedule for same course/date/slot without creating duplicate
+          const coveredByPersonal = appState.rules.some(r => {
+            if (!r || r.source === 'fap') return false;
+            if (r.sid !== sub.id || Number(r.wd) !== wd || Number(r.slot) !== slot) return false;
+            const okFrom = !r.from || r.from <= sess.date;
+            const okTo = !r.to || r.to >= sess.date;
+            return okFrom && okTo;
+          });
+          if (coveredByPersonal) {
+            stats.conflictsPreserved += 1;
+            continue;
+          }
+          appState.rules.push({
+            id: 'fapr_' + uid(),
+            sid: sub.id,
+            courseId: sub.courseId || sub.id,
+            wd,
+            slot,
+            room: sess.room || '',
+            lecturer: sess.lecturer || '',
+            notes: '',
+            from: sess.date,
+            to: sess.date,
+            skip: [],
+            moved: {},
+            src: 'fap-auto',
+            source: 'fap',
+            fapKey,
+            fapAttendance: sess.attendance || 'not_yet',
+            fapMeetUrl: sess.meetUrl || '',
+            fapSyncedAt: nowIso
+          });
+          stats.sessionsAdded += 1;
+        }
+      }
+
+      // Cleanly remove dropped FAP sessions within synced date window (never touches personal items)
+      const win = (payload && payload.syncedWindow) || {};
+      if (win.from && win.to) {
+        const beforeLen = appState.rules.length;
+        appState.rules = appState.rules.filter(r => {
+          if (r && r.source === 'fap' && r.fapKey && r.from && r.from === r.to && r.from >= win.from && r.from <= win.to) {
+            return incomingKeys.has(r.fapKey);
+          }
+          return true;
+        });
+        stats.sessionsRemoved = Math.max(0, beforeLen - appState.rules.length);
+      }
+
+      // Merge FAP Exams cleanly
+      const existingFapExams = new Map();
+      (appState.exams || []).forEach(ex => {
+        if (ex && ex.source === 'fap' && ex.fapExamKey) existingFapExams.set(ex.fapExamKey, ex);
+      });
+      for (const ex of examsIn) {
+        if (!ex || !ex.date || !ex.subjectName) continue;
+        const ekey = String(ex.fapExamKey || `fap_exam:${ex.subjectName}:${ex.date}:${ex.time || '08:00'}`);
+        const cur = existingFapExams.get(ekey);
+        if (cur) {
+          let changed = false;
+          ['subjectName', 'date', 'time', 'room', 'seat', 'notes'].forEach(k => {
+            if ((cur[k] || '') !== (ex[k] || '')) {
+              cur[k] = ex[k] || '';
+              changed = true;
+            }
+          });
+          cur.fapSyncedAt = nowIso;
+          if (changed) stats.examsUpdated += 1;
+        } else {
+          appState.exams.push({
+            id: 'fape_' + uid(),
+            subjectName: ex.subjectName,
+            sid: '',
+            courseId: '',
+            date: ex.date,
+            time: ex.time || '08:00',
+            durationMin: Number(ex.durationMin) || 90,
+            room: ex.room || '',
+            seat: ex.seat || '',
+            notes: ex.notes || 'Đồng bộ từ FAP',
+            reminderOffsets: [1440, 120, 30],
+            source: 'fap',
+            fapExamKey: ekey,
+            fapSyncedAt: nowIso
+          });
+          stats.examsAdded += 1;
+        }
+      }
+
+      return stats;
+    },
+
+    async applyIncomingPayload(payload, trigger = 'manual') {
+      pushUndoSnapshot('Đồng bộ tự động từ FAP');
+      const stats = this.mergePayloadIntoAppState(payload, this.state.conflictPolicy);
+      saveStorage();
+      renderSchedule();
+      renderExams();
+      renderSubjectList();
+      updateDashboard();
+
+      // Also persist sync metadata to Python server when connected
+      if (authToken && !isOfflineSession() && !isSupabaseSession()) {
+        try {
+          await fetch(`${getApiBaseUrl()}/api/fap/sync`, {
+            method: 'POST',
+            headers: buildAuthHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify({ ...payload, trigger, conflictPolicy: this.state.conflictPolicy })
+          });
+        } catch (err) {}
+      }
+
+      const summary = `+${stats.sessionsAdded} buổi mới, ${stats.sessionsUpdated} cập nhật, -${stats.sessionsRemoved} hủy, +${stats.examsAdded} lịch thi` +
+        (stats.conflictsPreserved ? ` (${stats.conflictsPreserved} giữ chỉnh sửa cá nhân)` : '');
+      this.state.status = 'synced';
+      this.state.lastSyncAt = new Date().toISOString();
+      this.state.lastError = '';
+      this.state.lastStats = stats;
+      if (payload && payload.student && (payload.student.rollNumber || payload.student.campus)) {
+        this.state.student = payload.student;
+      }
+      this._appendLog({ trigger, status: 'synced', summary });
+      this.refreshUI();
+      showToast(`Đồng bộ FAP hoàn tất: ${summary}`, 'success');
+    },
+
+    pingExtension() {
+      window.postMessage({ source: 'QLHT_TKB_APP', type: 'PING_EXTENSION' }, '*');
+    },
+
+    requestSync(trigger = 'manual') {
+      if (!this.state.extensionDetected) {
+        this.state.status = 'failed';
+        this.state.lastError = 'Chưa phát hiện tiện ích QLHT FAP Connector trên trình duyệt. Hãy cài thư mục fap-extension (1 lần duy nhất) trong Chrome/Edge rồi bấm Kết nối lại.';
+        this._appendLog({ trigger, status: 'failed', summary: 'Chưa cài tiện ích kết nối FAP', error: this.state.lastError });
+        this.refreshUI();
+        showToast('Chưa cài tiện ích QLHT FAP Connector trên trình duyệt.', 'error');
+        return;
+      }
+      this.state.status = 'syncing';
+      this.state.lastError = '';
+      this.refreshUI();
+
+      const reqId = 'fapreq_' + uid();
+      this._pendingRequestId = reqId;
+      clearTimeout(this._pendingTimer);
+      this._pendingTimer = setTimeout(() => {
+        if (this._pendingRequestId === reqId && this.state.status === 'syncing') {
+          this.state.status = 'failed';
+          this.state.lastError = 'Quá thời gian phản hồi từ tiện ích FAP (25 giây). Hãy kiểm tra lại kết nối mạng hoặc tab fap.fpt.edu.vn.';
+          this._appendLog({ trigger, status: 'failed', summary: 'Hết thời gian chờ đồng bộ FAP', error: this.state.lastError });
+          this.refreshUI();
+        }
+      }, 25000);
+
+      window.postMessage({ source: 'QLHT_TKB_APP', type: 'REQUEST_FAP_SYNC', requestId: reqId, trigger }, '*');
+    },
+
+    async disconnect() {
+      if (!confirm('Ngắt kết nối đồng bộ FAP? Toàn bộ lịch học cá nhân và các buổi đã lưu trong TKB vẫn được giữ nguyên an toàn.')) {
+        return;
+      }
+      window.postMessage({ source: 'QLHT_TKB_APP', type: 'DISCONNECT_FAP' }, '*');
+      if (authToken && !isOfflineSession() && !isSupabaseSession()) {
+        try {
+          await fetch(`${getApiBaseUrl()}/api/fap/disconnect`, {
+            method: 'POST',
+            headers: buildAuthHeaders({ 'Content-Type': 'application/json' }),
+            body: '{}'
+          });
+        } catch (err) {}
+      }
+      this.state.status = 'disconnected';
+      this.state.student = { rollNumber: '', campus: '', displayLabel: '' };
+      this.state.lastError = '';
+      this._appendLog({ trigger: 'manual', status: 'disconnected', summary: 'Đã ngắt kết nối FAP (giữ nguyên toàn bộ lịch hiện có)' });
+      this.refreshUI();
+      showToast('Đã ngắt kết nối FAP an toàn.', 'info');
+    },
+
+    async saveSettings(autoEnabled, intervalMin, conflictPolicy) {
+      this.state.autoSyncEnabled = Boolean(autoEnabled);
+      this.state.autoSyncIntervalMin = Math.max(15, Number(intervalMin) || 30);
+      this.state.conflictPolicy = conflictPolicy === 'prefer_fap' ? 'prefer_fap' : 'preserve_user_edits';
+      this._saveLocalMeta();
+      window.postMessage({
+        source: 'QLHT_TKB_APP',
+        type: 'UPDATE_FAP_SETTINGS',
+        autoSyncEnabled: this.state.autoSyncEnabled,
+        autoSyncIntervalMin: this.state.autoSyncIntervalMin
+      }, '*');
+      if (authToken && !isOfflineSession() && !isSupabaseSession()) {
+        try {
+          await fetch(`${getApiBaseUrl()}/api/fap/settings`, {
+            method: 'POST',
+            headers: buildAuthHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify({
+              autoSyncEnabled: this.state.autoSyncEnabled,
+              autoSyncIntervalMin: this.state.autoSyncIntervalMin,
+              conflictPolicy: this.state.conflictPolicy
+            })
+          });
+        } catch (err) {}
+      }
+      this.refreshUI();
+      showToast('Đã lưu cấu hình đồng bộ tự động FAP.', 'success');
+    },
+
+    async pullServerStatusIfAvailable() {
+      if (!authToken || isOfflineSession() || isSupabaseSession()) return;
+      try {
+        const res = await fetch(`${getApiBaseUrl()}/api/fap/status`, { headers: buildAuthHeaders() });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.success && data.fap) {
+          const f = data.fap;
+          if (f.student && (f.student.rollNumber || f.student.campus)) this.state.student = f.student;
+          if (f.lastSyncAt && (!this.state.lastSyncAt || f.lastSyncAt > this.state.lastSyncAt)) {
+            this.state.lastSyncAt = f.lastSyncAt;
+            this.state.status = f.status || this.state.status;
+          }
+          if (Array.isArray(f.logs) && f.logs.length) this.state.logs = f.logs;
+          this.state.autoSyncEnabled = Boolean(f.autoSyncEnabled);
+          this.state.autoSyncIntervalMin = Number(f.autoSyncIntervalMin) || 30;
+          this.state.conflictPolicy = f.conflictPolicy || 'preserve_user_edits';
+          this._saveLocalMeta();
+          this.refreshUI();
+        }
+      } catch (e) {}
+    },
+
+    refreshUI() {
+      const st = this.state;
+      const LABELS = {
+        connected: 'Connected · Đã kết nối',
+        syncing: 'Syncing · Đang đồng bộ...',
+        synced: 'Synced · Đã đồng bộ',
+        failed: 'Failed · Đồng bộ lỗi',
+        disconnected: 'Disconnected · Chưa kết nối'
+      };
+      const SHORT_LABELS = {
+        connected: 'Sẵn sàng',
+        syncing: 'Đang chạy',
+        synced: 'Đã đồng bộ',
+        failed: 'Lỗi',
+        disconnected: 'Tắt'
+      };
+
+      const badge = $('fapStatusBadge');
+      const labelEl = $('fapStatusLabel');
+      const sideBadge = $('fapSideBadge');
+      if (badge) badge.dataset.state = st.status || 'disconnected';
+      if (labelEl) labelEl.textContent = LABELS[st.status] || LABELS.disconnected;
+      if (sideBadge) sideBadge.textContent = SHORT_LABELS[st.status] || 'Tắt';
+
+      const stu = st.student || {};
+      if ($('fapLinkedStudent')) {
+        $('fapLinkedStudent').textContent = stu.displayLabel || stu.rollNumber || 'Chưa liên kết';
+      }
+      if ($('fapLinkedCampus')) {
+        $('fapLinkedCampus').textContent = stu.campus || (st.extensionDetected ? 'Tiện ích đã sẵn sàng' : 'Chưa phát hiện tiện ích');
+      }
+      if ($('fapLastSyncText')) {
+        $('fapLastSyncText').textContent = st.lastSyncAt ? new Date(st.lastSyncAt).toLocaleString('vi-VN') : 'Chưa đồng bộ';
+      }
+      if ($('fapExtDetectedText')) {
+        $('fapExtDetectedText').textContent = st.extensionDetected
+          ? `QLHT FAP Connector v${st.extensionVersion || '1.0.0'} đang hoạt động`
+          : 'Chưa phát hiện tiện ích (cần cài 1 lần từ fap-extension)';
+      }
+
+      const fapSessionsCount = (appState.rules || []).filter(r => r && r.source === 'fap').length;
+      const fapExamsCount = (appState.exams || []).filter(e => e && e.source === 'fap').length;
+      if ($('fapSyncedSessionsCount')) $('fapSyncedSessionsCount').textContent = String(fapSessionsCount);
+      if ($('fapSyncedExamsCount')) $('fapSyncedExamsCount').textContent = String(fapExamsCount);
+
+      const errBox = $('fapErrorBanner');
+      if (errBox) {
+        if (st.lastError) {
+          errBox.style.display = 'block';
+          errBox.textContent = st.lastError;
+        } else {
+          errBox.style.display = 'none';
+          errBox.textContent = '';
+        }
+      }
+
+      const syncBtn = $('fapSyncNowBtn');
+      if (syncBtn) {
+        syncBtn.disabled = st.status === 'syncing';
+        syncBtn.textContent = st.status === 'syncing' ? 'Đang đồng bộ...' : 'Đồng bộ ngay';
+      }
+      const discBtn = $('fapDisconnectBtn');
+      if (discBtn) {
+        discBtn.style.display = (st.status === 'connected' || st.status === 'synced') ? 'inline-flex' : 'none';
+      }
+
+      if ($('fapAutoSyncToggle')) $('fapAutoSyncToggle').checked = Boolean(st.autoSyncEnabled);
+      if ($('fapAutoIntervalSelect')) $('fapAutoIntervalSelect').value = String(st.autoSyncIntervalMin || 30);
+      if ($('fapConflictPolicySelect')) $('fapConflictPolicySelect').value = st.conflictPolicy || 'preserve_user_edits';
+
+      const tbody = $('fapSyncLogsBody');
+      if (tbody) {
+        if (!st.logs || !st.logs.length) {
+          tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding:20px;">Chưa có phiên đồng bộ FAP nào được ghi nhận.</td></tr>';
+        } else {
+          tbody.innerHTML = st.logs.map(log => {
+            const dt = log.createdAt ? new Date(log.createdAt).toLocaleString('vi-VN') : '--';
+            const stCls = log.status === 'synced' ? 'priority-low' : (log.status === 'failed' ? 'priority-high' : 'priority-medium');
+            const detail = log.error ? `${esc(log.summary)} — ${esc(log.error)}` : esc(log.summary);
+            return `
+              <tr>
+                <td class="mono-data" style="white-space:nowrap;">${esc(dt)}</td>
+                <td>${esc(log.trigger || 'manual')}</td>
+                <td><span class="task-priority ${stCls}">${esc(log.status || 'info')}</span></td>
+                <td>${detail}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+    },
+
+    init() {
+      if (this._initialized) return;
+      this._initialized = true;
+      this._loadLocalMeta();
+
+      window.addEventListener('message', (event) => {
+        if (event.source !== window || !event.data || event.data.source !== 'QLHT_FAP_EXTENSION') return;
+        const msg = event.data;
+
+        if (msg.type === 'EXTENSION_READY') {
+          this.state.extensionDetected = true;
+          this.state.extensionVersion = msg.extensionVersion || '1.0.0';
+          if (msg.state && msg.state.student && (msg.state.student.rollNumber || msg.state.student.campus)) {
+            this.state.student = msg.state.student;
+          }
+          if (this.state.status === 'disconnected') {
+            this.state.status = (msg.state && msg.state.status === 'synced') ? 'synced' : 'connected';
+          }
+          this._saveLocalMeta();
+          this.refreshUI();
+          // Auto-check for updates on open if enabled and last sync > 15 minutes ago
+          if (this.state.autoSyncEnabled) {
+            const lastMs = this.state.lastSyncAt ? Date.parse(this.state.lastSyncAt) : 0;
+            if (!lastMs || (Date.now() - lastMs) > 15 * 60 * 1000) {
+              this.requestSync('auto');
+            }
+          }
+          return;
+        }
+
+        if (msg.type === 'SYNC_RESULT') {
+          clearTimeout(this._pendingTimer);
+          this._pendingRequestId = '';
+          if (msg.ok && msg.payload) {
+            this.applyIncomingPayload(msg.payload, msg.payload.trigger || 'extension');
+          } else {
+            const nextSt = msg.reason === 'NOT_AUTHENTICATED' ? 'disconnected' : 'failed';
+            this.state.status = nextSt;
+            this.state.lastError = msg.error || 'Đồng bộ FAP không thành công. Vui lòng kiểm tra phiên đăng nhập FAP.';
+            this._appendLog({ trigger: 'extension', status: 'failed', summary: 'Đồng bộ thất bại', error: this.state.lastError });
+            this.refreshUI();
+            showToast(this.state.lastError, 'error');
+          }
+        }
+      });
+
+      if ($('fapSyncNowBtn')) $('fapSyncNowBtn').addEventListener('click', () => this.requestSync('manual'));
+      if ($('fapOpenPortalBtn')) $('fapOpenPortalBtn').addEventListener('click', () => window.open('https://fap.fpt.edu.vn/', '_blank', 'noopener'));
+      if ($('fapReconnectBtn')) {
+        $('fapReconnectBtn').addEventListener('click', () => {
+          this.pingExtension();
+          this.pullServerStatusIfAvailable();
+          showToast('Đang kiểm tra kết nối tiện ích FAP Connector...', 'info');
+        });
+      }
+      if ($('fapDisconnectBtn')) $('fapDisconnectBtn').addEventListener('click', () => this.disconnect());
+      if ($('fapRefreshLogsBtn')) $('fapRefreshLogsBtn').addEventListener('click', () => { this.pullServerStatusIfAvailable(); this.refreshUI(); });
+      if ($('fapSettingsForm')) {
+        $('fapSettingsForm').addEventListener('submit', e => {
+          e.preventDefault();
+          this.saveSettings(
+            $('fapAutoSyncToggle') ? $('fapAutoSyncToggle').checked : true,
+            $('fapAutoIntervalSelect') ? $('fapAutoIntervalSelect').value : 30,
+            $('fapConflictPolicySelect') ? $('fapConflictPolicySelect').value : 'preserve_user_edits'
+          );
+        });
+      }
+
+      this.pingExtension();
+      this.pullServerStatusIfAvailable();
+      this.refreshUI();
+    }
+  };
+
   // INITIALIZATION & EVENT LISTENERS
   // ==========================================================================
   async function handleUrlSyncImport() {
@@ -7591,12 +8544,13 @@ legend {
         activeView = targetView;
 
         const viewTitles = {
-          schedule: '📅 Thời khóa biểu',
-          dashboard: '🏠 Dashboard Tổng quan',
-          tasks: '📝 Bài tập & Deadline',
-          exams: '🎯 Lịch thi & Hạn chót',
-          focus: '⏱ Đồng hồ Tập trung (Focus)',
-          settings: '⚙ Cài đặt & Tùy biến'
+          schedule: 'Thời khóa biểu',
+          dashboard: 'Tổng quan học tập',
+          tasks: 'Bài tập & Deadline',
+          exams: 'Lịch thi & Cột mốc',
+          focus: 'Đồng hồ Tập trung',
+          fapSync: 'Đồng bộ Tự động FAP',
+          settings: 'Cài đặt hệ thống'
         };
         if ($('pageTitleText')) $('pageTitleText').textContent = viewTitles[targetView] || 'QLHT';
         if ($('timetableToolbar')) $('timetableToolbar').style.display = (targetView === 'schedule') ? 'flex' : 'none';
@@ -7605,11 +8559,20 @@ legend {
         if (targetView === 'tasks') renderTasks();
         if (targetView === 'exams') renderExams();
         if (targetView === 'schedule') renderSchedule();
+        if (targetView === 'fapSync') FapSyncManager.refreshUI();
 
         // Close mobile drawer if open
         $('sidebar').classList.remove('open');
       });
     });
+
+    if ($('openFapSyncFromSettingsBtn')) {
+      $('openFapSyncFromSettingsBtn').addEventListener('click', () => {
+        const navBtn = $('btnSideFapSync');
+        if (navBtn) navBtn.click();
+      });
+    }
+    FapSyncManager.init();
 
     // Mobile Hamburger button
     $('mobileMenuBtn').addEventListener('click', () => {
@@ -10482,6 +11445,13 @@ legend {
         if (name !== (sub.name || '')) entry.name = name;
         if (code !== (sub.code || '')) entry.code = code;
         r.moved[date] = entry;
+        if (r.source === 'fap') {
+          const edited = new Set(Array.isArray(r.userEditedFields) ? r.userEditedFields : []);
+          if (room !== baseRoom) edited.add('room');
+          if (lecturer !== baseLecturer) edited.add('lecturer');
+          if (notes !== baseNotes) edited.add('notes');
+          if (edited.size) r.userEditedFields = [...edited];
+        }
       }
     } else if (scope === 'after') {
       const targetWd = isCrossDayMove ? weekdayOf(moveTargetDate) : r.wd;
@@ -10545,11 +11515,21 @@ legend {
       const origWd = r.wd;
       const targets = appState.rules.filter(x => x.sid === r.sid && x.wd === origWd);
       targets.forEach(x => {
+        const prevRoom = x.room || '';
+        const prevLec = x.lecturer || '';
+        const prevNotes = x.notes || '';
         x.wd = targetWd;
         x.slot = slot;
         x.room = room;
         x.lecturer = lecturer;
         x.notes = notes;
+        if (x.source === 'fap') {
+          const edited = new Set(Array.isArray(x.userEditedFields) ? x.userEditedFields : []);
+          if (room !== prevRoom) edited.add('room');
+          if (lecturer !== prevLec) edited.add('lecturer');
+          if (notes !== prevNotes) edited.add('notes');
+          if (edited.size) x.userEditedFields = [...edited];
+        }
         x.moved = {};
         if (editTimeMode === 'custom') {
           x.timeMode = 'custom';

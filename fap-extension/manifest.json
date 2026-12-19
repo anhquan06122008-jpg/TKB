@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "QLHT — FAP Auto-Sync Connector",
+  "version": "1.0.0",
+  "description": "Đồng bộ tự động Thời khóa biểu & Lịch thi (chỉ đọc) từ phiên đăng nhập FAP FPT hợp lệ sang QLHT TKB. Không lưu mật khẩu, không vượt bảo mật.",
+  "permissions": [
+    "storage",
+    "alarms",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://fap.fpt.edu.vn/*",
+    "https://tkb-taupe.vercel.app/*",
+    "https://anhquan06122008-jpg.github.io/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://tkb-taupe.vercel.app/*",
+        "https://anhquan06122008-jpg.github.io/TKB/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "js": ["tkb_bridge.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "QLHT FAP Connector"
+  }
+}

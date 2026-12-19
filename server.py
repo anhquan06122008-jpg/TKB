@@ -33,6 +33,12 @@ from cloud_store import (
     hash_secret,
     verify_secret,
 )
+from fap_integration import (
+    merge_fap_sync_into_snapshot,
+    parse_fap_exams_html,
+    parse_fap_weekly_html,
+    validate_fap_payload,
+)
 
 def _load_dotenv_file():
     env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
@@ -424,6 +430,19 @@ class EduMateHandler(http.server.SimpleHTTPRequestHandler):
                 "evaluatedAt": (now_dt or datetime.now(timezone.utc)).isoformat(),
             })
 
+        if path == "/api/fap/status":
+            user = STORE.get_authenticated_user(self.headers)
+            if not user:
+                return self.send_json(401, {"success": False, "error": "Chưa đăng nhập."})
+            return self.send_json(200, {"success": True, "fap": STORE.get_fap_status(user["id"])})
+
+        if path == "/api/fap/logs":
+            user = STORE.get_authenticated_user(self.headers)
+            if not user:
+                return self.send_json(401, {"success": False, "error": "Chưa đăng nhập."})
+            limit = int((qs.get("limit") or ["30"])[0] or 30)
+            return self.send_json(200, {"success": True, "logs": STORE.list_fap_sync_logs(user["id"], limit=limit)})
+
         if path == "/":
             self.path = "/index.html"
         return super().do_GET()
@@ -610,6 +629,107 @@ class EduMateHandler(http.server.SimpleHTTPRequestHandler):
             if err:
                 return self.send_json(400, {"success": False, "error": err})
             return self.send_json(200, {"success": True, "subscription": res})
+
+        # --- 11. AUTOMATED FAP INTEGRATION (READ-ONLY PARSE + CONFLICT-SAFE MERGE) ---
+        if path == "/api/fap/settings":
+            user = STORE.get_authenticated_user(self.headers)
+            if not user:
+                return self.send_json(401, {"success": False, "error": "Chưa đăng nhập."})
+            fap_state = STORE.update_fap_settings(
+                user["id"],
+                auto_sync_enabled=bool(body.get("autoSyncEnabled", True)),
+                auto_sync_interval_min=body.get("autoSyncIntervalMin", 30),
+                conflict_policy=str(body.get("conflictPolicy") or "preserve_user_edits"),
+            )
+            return self.send_json(200, {"success": True, "fap": fap_state})
+
+        if path == "/api/fap/disconnect":
+            user = STORE.get_authenticated_user(self.headers)
+            if not user:
+                return self.send_json(401, {"success": False, "error": "Chưa đăng nhập."})
+            fap_state = STORE.disconnect_fap(user["id"])
+            return self.send_json(200, {"success": True, "fap": fap_state})
+
+        if path == "/api/fap/sync":
+            user = STORE.get_authenticated_user(self.headers)
+            if not user:
+                return self.send_json(401, {"success": False, "error": "Chưa đăng nhập."})
+            t0 = datetime.now(timezone.utc)
+            trigger = str(body.get("trigger") or "extension")[:24]
+            fap_cfg = STORE.get_fap_status(user["id"])
+            conflict_policy = str(body.get("conflictPolicy") or fap_cfg.get("conflictPolicy") or "preserve_user_edits")
+
+            raw_payload = dict(body)
+            # Support raw HTML arrays from Authorized Companion Extension or pre-parsed JSON
+            weekly_htmls = body.get("weeklyHtmls") if isinstance(body.get("weeklyHtmls"), list) else []
+            if isinstance(body.get("weeklyHtml"), str) and body["weeklyHtml"].strip():
+                weekly_htmls = [body["weeklyHtml"]] + weekly_htmls
+            if weekly_htmls:
+                parsed_sessions = []
+                parsed_dates = []
+                student_meta = {}
+                for html_chunk in weekly_htmls[:8]:
+                    res_w = parse_fap_weekly_html(html_chunk, fallback_year=body.get("year"))
+                    if res_w["warnings"] and any("Cloudflare" in w for w in res_w["warnings"]):
+                        dur_ms = int((datetime.now(timezone.utc) - t0).total_seconds() * 1000)
+                        err_msg = res_w["warnings"][0]
+                        fap_state = STORE.record_fap_sync_result(
+                            user["id"], "failed", trigger=trigger, summary="Bị chặn xác minh Cloudflare trên FAP",
+                            error_message=err_msg, duration_ms=dur_ms,
+                        )
+                        return self.send_json(422, {"success": False, "error": err_msg, "fap": fap_state})
+                    parsed_sessions.extend(res_w["sessions"])
+                    parsed_dates.extend(res_w["weekDates"])
+                    if res_w["student"].get("rollNumber"):
+                        student_meta = res_w["student"]
+                raw_payload["sessions"] = parsed_sessions
+                if student_meta:
+                    raw_payload["student"] = {**student_meta, **(raw_payload.get("student") or {})}
+                if parsed_dates:
+                    sorted_d = sorted(set(parsed_dates))
+                    raw_payload["syncedWindow"] = {"from": sorted_d[0], "to": sorted_d[-1]}
+
+            if isinstance(body.get("examsHtml"), str) and body["examsHtml"].strip():
+                res_e = parse_fap_exams_html(body["examsHtml"], fallback_year=body.get("year"))
+                raw_payload["exams"] = res_e["exams"]
+
+            validated, err = validate_fap_payload(raw_payload)
+            if err:
+                dur_ms = int((datetime.now(timezone.utc) - t0).total_seconds() * 1000)
+                fap_state = STORE.record_fap_sync_result(
+                    user["id"], "failed", trigger=trigger, summary="Dữ liệu FAP không hợp lệ",
+                    error_message=err, duration_ms=dur_ms,
+                )
+                return self.send_json(400, {"success": False, "error": err, "fap": fap_state})
+
+            boot = STORE.get_bootstrap_data(user["id"])
+            current_snap = boot["data"] if (boot["hasData"] and boot["data"]) else {"v": 4, "subjects": [], "rules": [], "tasks": [], "exams": [], "settings": {}}
+            merged_snap, stats = merge_fap_sync_into_snapshot(current_snap, validated, conflict_policy=conflict_policy)
+            push_res = STORE.legacy_sync_push(user["id"], merged_snap, device_id=dev_id or "fap_sync", device_name="FAP Auto Sync")
+            dur_ms = int((datetime.now(timezone.utc) - t0).total_seconds() * 1000)
+            summary = (
+                f"Đồng bộ FAP: +{stats['sessionsAdded']} buổi mới, "
+                f"{stats['sessionsUpdated']} cập nhật, -{stats['sessionsRemoved']} hủy, "
+                f"+{stats['examsAdded']} lịch thi"
+            )
+            fap_state = STORE.record_fap_sync_result(
+                user["id"], "synced", student=validated["student"], stats=stats,
+                trigger=trigger, summary=summary, duration_ms=dur_ms,
+            )
+            SSE_HUB.publish(user["id"], "sync_refresh", {
+                "mutationId": secrets.token_hex(6),
+                "originDeviceId": dev_id or "fap_sync",
+                "originDeviceName": "FAP Auto Sync",
+                "summary": summary,
+                "version": push_res["version"],
+            })
+            return self.send_json(200, {
+                "success": True,
+                "stats": stats,
+                "version": push_res["version"],
+                "data": merged_snap,
+                "fap": fap_state,
+            })
 
         return self.send_json(404, {"success": False, "error": "API route không tồn tại."})
 

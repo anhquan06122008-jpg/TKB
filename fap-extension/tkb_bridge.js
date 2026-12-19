@@ -1,0 +1,92 @@
+/* ==========================================================================
+   QLHT TKB <-> FAP Connector Bridge (Runs strictly on authorized TKB origins)
+   Relays safe postMessage commands between TKB Web App and Extension Worker.
+   ========================================================================== */
+
+(function () {
+  'use strict';
+
+  function announcePresence() {
+    chrome.runtime.sendMessage({ type: 'QLHT_FAP_PING' }, (res) => {
+      if (chrome.runtime.lastError || !res) return;
+      window.postMessage({
+        source: 'QLHT_FAP_EXTENSION',
+        type: 'EXTENSION_READY',
+        extensionVersion: res.extensionVersion || '1.0.0',
+        state: res.state || {}
+      }, '*');
+    });
+  }
+
+  // Listen to requests initiated from TKB Web App UI
+  window.addEventListener('message', (event) => {
+    if (event.source !== window || !event.data || event.data.source !== 'QLHT_TKB_APP') return;
+    const { type, requestId } = event.data;
+
+    if (type === 'PING_EXTENSION') {
+      announcePresence();
+      return;
+    }
+
+    if (type === 'REQUEST_FAP_SYNC') {
+      chrome.runtime.sendMessage({ type: 'QLHT_FAP_TRIGGER_SYNC', trigger: event.data.trigger || 'manual' }, (res) => {
+        const err = chrome.runtime.lastError ? chrome.runtime.lastError.message : '';
+        window.postMessage({
+          source: 'QLHT_FAP_EXTENSION',
+          type: 'SYNC_RESULT',
+          requestId,
+          ok: !err && Boolean(res && res.ok),
+          reason: res ? res.reason : 'EXTENSION_ERROR',
+          error: err || (res && res.error) || '',
+          payload: res ? res.payload : null,
+          state: res ? res.state : null
+        }, '*');
+      });
+      return;
+    }
+
+    if (type === 'UPDATE_FAP_SETTINGS') {
+      chrome.runtime.sendMessage({
+        type: 'QLHT_FAP_UPDATE_SETTINGS',
+        autoSyncEnabled: event.data.autoSyncEnabled,
+        autoSyncIntervalMin: event.data.autoSyncIntervalMin
+      }, (res) => {
+        window.postMessage({
+          source: 'QLHT_FAP_EXTENSION',
+          type: 'SETTINGS_UPDATED',
+          requestId,
+          ok: Boolean(res && res.ok),
+          state: res ? res.state : null
+        }, '*');
+      });
+      return;
+    }
+
+    if (type === 'DISCONNECT_FAP') {
+      chrome.runtime.sendMessage({ type: 'QLHT_FAP_DISCONNECT' }, (res) => {
+        window.postMessage({
+          source: 'QLHT_FAP_EXTENSION',
+          type: 'DISCONNECTED',
+          requestId,
+          ok: Boolean(res && res.ok),
+          state: res ? res.state : null
+        }, '*');
+      });
+    }
+  });
+
+  // Listen for background auto-sync pushes
+  chrome.runtime.onMessage.addListener((msg) => {
+    if (msg && msg.type === 'QLHT_FAP_SYNC_PAYLOAD') {
+      window.postMessage({
+        source: 'QLHT_FAP_EXTENSION',
+        type: 'SYNC_RESULT',
+        ok: true,
+        payload: msg.payload,
+        state: msg.state
+      }, '*');
+    }
+  });
+
+  announcePresence();
+})();

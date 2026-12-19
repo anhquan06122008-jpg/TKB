@@ -469,6 +469,37 @@ class CloudStore:
                 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
             )
             """,
+            """
+            CREATE TABLE IF NOT EXISTS fap_connections (
+                user_id TEXT PRIMARY KEY,
+                status TEXT NOT NULL DEFAULT 'disconnected',
+                student_roll TEXT NOT NULL DEFAULT '',
+                student_campus TEXT NOT NULL DEFAULT '',
+                student_label TEXT NOT NULL DEFAULT '',
+                auto_sync_enabled INTEGER NOT NULL DEFAULT 1,
+                auto_sync_interval_min INTEGER NOT NULL DEFAULT 30,
+                conflict_policy TEXT NOT NULL DEFAULT 'preserve_user_edits',
+                last_sync_at TEXT,
+                last_error TEXT DEFAULT '',
+                last_stats_json TEXT NOT NULL DEFAULT '{}',
+                updated_at TEXT NOT NULL,
+                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+            )
+            """,
+            """
+            CREATE TABLE IF NOT EXISTS fap_sync_logs (
+                id TEXT PRIMARY KEY,
+                user_id TEXT NOT NULL,
+                trigger_type TEXT NOT NULL DEFAULT 'manual',
+                status TEXT NOT NULL DEFAULT 'synced',
+                summary TEXT NOT NULL DEFAULT '',
+                stats_json TEXT NOT NULL DEFAULT '{}',
+                error_message TEXT DEFAULT '',
+                duration_ms INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL,
+                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+            )
+            """,
         ]
         self.sqlite.execute_ddl(ddl)
 
@@ -484,6 +515,13 @@ class CloudStore:
         self.sqlite.ensure_column("schedule_rules", "time_mode", "TEXT DEFAULT ''")
         self.sqlite.ensure_column("schedule_rules", "start_time", "TEXT DEFAULT ''")
         self.sqlite.ensure_column("schedule_rules", "end_time", "TEXT DEFAULT ''")
+        self.sqlite.ensure_column("schedule_rules", "source", "TEXT DEFAULT ''")
+        self.sqlite.ensure_column("schedule_rules", "fap_key", "TEXT DEFAULT ''")
+        self.sqlite.ensure_column("schedule_rules", "fap_attendance", "TEXT DEFAULT ''")
+        self.sqlite.ensure_column("schedule_rules", "fap_meet_url", "TEXT DEFAULT ''")
+        self.sqlite.ensure_column("courses", "source", "TEXT DEFAULT ''")
+        self.sqlite.ensure_column("exams", "source", "TEXT DEFAULT ''")
+        self.sqlite.ensure_column("exams", "fap_exam_key", "TEXT DEFAULT ''")
 
         # Auto-migrate any existing unmigrated v3 schedules safely
         self.migrate_legacy_v3_to_v4(create_file_backup=True)
@@ -616,6 +654,14 @@ class CloudStore:
                 out["startTime"] = row["start_time"]
             if row.get("end_time"):
                 out["endTime"] = row["end_time"]
+        if row.get("source"):
+            out["source"] = row["source"]
+        if row.get("fap_key"):
+            out["fapKey"] = row["fap_key"]
+        if row.get("fap_attendance"):
+            out["fapAttendance"] = row["fap_attendance"]
+        if row.get("fap_meet_url"):
+            out["fapMeetUrl"] = row["fap_meet_url"]
         return out
 
     @staticmethod
@@ -970,6 +1016,10 @@ class CloudStore:
                 "time_mode": "custom" if r.get("timeMode") == "custom" else "",
                 "start_time": str(r.get("startTime") or "") if r.get("timeMode") == "custom" else "",
                 "end_time": str(r.get("endTime") or "") if r.get("timeMode") == "custom" else "",
+                "source": str(r.get("source") or "")[:24],
+                "fap_key": str(r.get("fapKey") or "")[:120],
+                "fap_attendance": str(r.get("fapAttendance") or "")[:24],
+                "fap_meet_url": str(r.get("fapMeetUrl") or "")[:200],
                 "version": ver,
                 "field_versions_json": json.dumps(fv, ensure_ascii=False),
                 "last_device_id": mark_origin,
@@ -1298,6 +1348,10 @@ class CloudStore:
                 "time_mode": "custom" if obj.get("timeMode") == "custom" else "",
                 "start_time": str(obj.get("startTime") or "")[:10] if obj.get("timeMode") == "custom" else "",
                 "end_time": str(obj.get("endTime") or "")[:10] if obj.get("timeMode") == "custom" else "",
+                "source": str(obj.get("source") or "")[:24],
+                "fap_key": str(obj.get("fapKey") or "")[:120],
+                "fap_attendance": str(obj.get("fapAttendance") or "")[:24],
+                "fap_meet_url": str(obj.get("fapMeetUrl") or "")[:200],
                 "version": version,
                 "field_versions_json": fv_str,
                 "last_device_id": device_id,
@@ -2074,3 +2128,191 @@ class CloudStore:
                         })
 
         return alerts
+
+    # ------------------------------------------------------------------
+    # Automated FAP Integration State & Logs (User-Isolated, Zero Passwords)
+    # ------------------------------------------------------------------
+    def get_fap_status(self, user_id):
+        row = self.sqlite.query_one("SELECT * FROM fap_connections WHERE user_id = ?", (user_id,))
+        logs = self.list_fap_sync_logs(user_id, limit=15)
+        if not row:
+            return {
+                "status": "disconnected",
+                "student": {"rollNumber": "", "campus": "", "displayLabel": ""},
+                "autoSyncEnabled": True,
+                "autoSyncIntervalMin": 30,
+                "conflictPolicy": "preserve_user_edits",
+                "lastSyncAt": None,
+                "lastError": "",
+                "lastStats": {},
+                "logs": logs,
+            }
+        return {
+            "status": row.get("status") or "disconnected",
+            "student": {
+                "rollNumber": row.get("student_roll") or "",
+                "campus": row.get("student_campus") or "",
+                "displayLabel": row.get("student_label") or "",
+            },
+            "autoSyncEnabled": bool(row.get("auto_sync_enabled", 1)),
+            "autoSyncIntervalMin": int(row.get("auto_sync_interval_min") or 30),
+            "conflictPolicy": row.get("conflict_policy") or "preserve_user_edits",
+            "lastSyncAt": row.get("last_sync_at"),
+            "lastError": row.get("last_error") or "",
+            "lastStats": _safe_json_loads(row.get("last_stats_json"), {}),
+            "updatedAt": row.get("updated_at"),
+            "logs": logs,
+        }
+
+    def update_fap_settings(self, user_id, auto_sync_enabled=True, auto_sync_interval_min=30, conflict_policy="preserve_user_edits"):
+        now_str = utc_now_iso()
+        cur = self.get_fap_status(user_id)
+        interval = max(5, min(1440, int(auto_sync_interval_min or 30)))
+        policy = conflict_policy if conflict_policy in ("preserve_user_edits", "prefer_fap") else "preserve_user_edits"
+        self.sqlite.run(
+            """
+            INSERT INTO fap_connections (
+                user_id, status, student_roll, student_campus, student_label,
+                auto_sync_enabled, auto_sync_interval_min, conflict_policy,
+                last_sync_at, last_error, last_stats_json, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(user_id) DO UPDATE SET
+                auto_sync_enabled = excluded.auto_sync_enabled,
+                auto_sync_interval_min = excluded.auto_sync_interval_min,
+                conflict_policy = excluded.conflict_policy,
+                updated_at = excluded.updated_at
+            """,
+            (
+                user_id,
+                cur["status"],
+                cur["student"]["rollNumber"],
+                cur["student"]["campus"],
+                cur["student"]["displayLabel"],
+                1 if auto_sync_enabled else 0,
+                interval,
+                policy,
+                cur["lastSyncAt"],
+                cur["lastError"],
+                json.dumps(cur["lastStats"], ensure_ascii=False),
+                now_str,
+            ),
+        )
+        return self.get_fap_status(user_id)
+
+    def record_fap_sync_result(self, user_id, status, student=None, stats=None, trigger="manual", summary="", error_message="", duration_ms=0):
+        now_str = utc_now_iso()
+        cur = self.get_fap_status(user_id)
+        st = student if isinstance(student, dict) else {}
+        roll = st.get("rollNumber") or cur["student"]["rollNumber"]
+        campus = st.get("campus") or cur["student"]["campus"]
+        label = st.get("displayLabel") or cur["student"]["displayLabel"]
+        stats_dict = stats if isinstance(stats, dict) else {}
+        last_sync = now_str if status == "synced" else cur["lastSyncAt"]
+        self.sqlite.run(
+            """
+            INSERT INTO fap_connections (
+                user_id, status, student_roll, student_campus, student_label,
+                auto_sync_enabled, auto_sync_interval_min, conflict_policy,
+                last_sync_at, last_error, last_stats_json, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(user_id) DO UPDATE SET
+                status = excluded.status,
+                student_roll = excluded.student_roll,
+                student_campus = excluded.student_campus,
+                student_label = excluded.student_label,
+                last_sync_at = excluded.last_sync_at,
+                last_error = excluded.last_error,
+                last_stats_json = excluded.last_stats_json,
+                updated_at = excluded.updated_at
+            """,
+            (
+                user_id,
+                status,
+                roll,
+                campus,
+                label,
+                1 if cur["autoSyncEnabled"] else 0,
+                cur["autoSyncIntervalMin"],
+                cur["conflictPolicy"],
+                last_sync,
+                str(error_message or "")[:300],
+                json.dumps(stats_dict, ensure_ascii=False),
+                now_str,
+            ),
+        )
+        log_id = f"faplog_{generate_id(6)}"
+        self.sqlite.run(
+            """
+            INSERT INTO fap_sync_logs (
+                id, user_id, trigger_type, status, summary, stats_json, error_message, duration_ms, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                log_id,
+                user_id,
+                str(trigger or "manual")[:24],
+                status,
+                str(summary or "")[:300],
+                json.dumps(stats_dict, ensure_ascii=False),
+                str(error_message or "")[:300],
+                int(duration_ms or 0),
+                now_str,
+            ),
+        )
+        return self.get_fap_status(user_id)
+
+    def disconnect_fap(self, user_id):
+        now_str = utc_now_iso()
+        cur = self.get_fap_status(user_id)
+        self.sqlite.run(
+            """
+            INSERT INTO fap_connections (
+                user_id, status, student_roll, student_campus, student_label,
+                auto_sync_enabled, auto_sync_interval_min, conflict_policy,
+                last_sync_at, last_error, last_stats_json, updated_at
+            ) VALUES (?, 'disconnected', '', '', '', ?, ?, ?, ?, '', '{}', ?)
+            ON CONFLICT(user_id) DO UPDATE SET
+                status = 'disconnected',
+                student_roll = '',
+                student_campus = '',
+                student_label = '',
+                last_error = '',
+                updated_at = excluded.updated_at
+            """,
+            (
+                user_id,
+                1 if cur["autoSyncEnabled"] else 0,
+                cur["autoSyncIntervalMin"],
+                cur["conflictPolicy"],
+                cur["lastSyncAt"],
+                now_str,
+            ),
+        )
+        log_id = f"faplog_{generate_id(6)}"
+        self.sqlite.run(
+            """
+            INSERT INTO fap_sync_logs (id, user_id, trigger_type, status, summary, stats_json, error_message, duration_ms, created_at)
+            VALUES (?, ?, 'manual', 'disconnected', 'Ngắt kết nối đồng bộ FAP (dữ liệu cá nhân được bảo toàn)', '{}', '', 0, ?)
+            """,
+            (log_id, user_id, now_str),
+        )
+        return self.get_fap_status(user_id)
+
+    def list_fap_sync_logs(self, user_id, limit=30):
+        rows = self.sqlite.query_all(
+            "SELECT * FROM fap_sync_logs WHERE user_id = ? ORDER BY created_at DESC LIMIT ?",
+            (user_id, max(1, min(100, int(limit or 30)))),
+        )
+        out = []
+        for r in rows:
+            out.append({
+                "id": r["id"],
+                "trigger": r.get("trigger_type") or "manual",
+                "status": r.get("status") or "synced",
+                "summary": r.get("summary") or "",
+                "stats": _safe_json_loads(r.get("stats_json"), {}),
+                "error": r.get("error_message") or "",
+                "durationMs": int(r.get("duration_ms") or 0),
+                "createdAt": r.get("created_at"),
+            })
+        return out
