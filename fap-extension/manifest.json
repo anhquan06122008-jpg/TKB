@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "QLHT — FAP Auto-Sync Connector",
-  "version": "1.0.0",
-  "description": "Đồng bộ tự động Thời khóa biểu & Lịch thi (chỉ đọc) từ phiên đăng nhập FAP FPT hợp lệ sang QLHT TKB. Không lưu mật khẩu, không vượt bảo mật.",
+  "version": "1.1.0",
+  "description": "Tự động bắt lịch học & lịch thi ngay khi mở FAP FPT (Chrome / Edge / Cốc Cốc) và đồng bộ sang QLHT TKB. Chỉ đọc, không lưu mật khẩu.",
   "permissions": [
     "storage",
     "alarms",
@@ -27,6 +27,14 @@
         "http://127.0.0.1/*"
       ],
       "js": ["tkb_bridge.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://fap.fpt.edu.vn/Report/ScheduleOfWeek.aspx*",
+        "https://fap.fpt.edu.vn/Exam/ScheduleExams.aspx*"
+      ],
+      "js": ["fap_parser.js", "fap_watcher.js"],
       "run_at": "document_idle"
     }
   ],

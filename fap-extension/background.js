@@ -161,6 +161,7 @@ async function broadcastPayloadToTkbTabs(payload, state) {
       'http://127.0.0.1/*'
     ]
   });
+  let delivered = 0;
   for (const tab of tabs) {
     try {
       chrome.tabs.sendMessage(tab.id, {
@@ -174,8 +175,10 @@ async function broadcastPayloadToTkbTabs(payload, state) {
           lastCounts: state.lastCounts
         }
       });
+      delivered++;
     } catch (e) {}
   }
+  return delivered;
 }
 
 async function scheduleAutoSyncAlarm() {
@@ -200,19 +203,56 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg || !msg.type) return false;
 
   if (msg.type === 'QLHT_FAP_PING') {
-    getExtState().then(st => sendResponse({
-      ok: true,
-      extensionVersion: '1.0.0',
-      state: {
-        status: st.status,
-        student: st.student,
-        lastSyncAt: st.lastSyncAt,
-        lastError: st.lastError,
-        autoSyncEnabled: st.autoSyncEnabled,
-        autoSyncIntervalMin: st.autoSyncIntervalMin,
-        lastCounts: st.lastCounts
+    getExtState().then(async st => {
+      const pendingPayload = st.pendingDelivery && st.lastPayload ? st.lastPayload : null;
+      if (pendingPayload) {
+        await saveExtState({ pendingDelivery: false });
       }
-    }));
+      sendResponse({
+        ok: true,
+        extensionVersion: '1.1.0',
+        pendingPayload,
+        state: {
+          status: st.status,
+          student: st.student,
+          lastSyncAt: st.lastSyncAt,
+          lastError: st.lastError,
+          autoSyncEnabled: st.autoSyncEnabled,
+          autoSyncIntervalMin: st.autoSyncIntervalMin,
+          lastCounts: st.lastCounts
+        }
+      });
+    });
+    return true;
+  }
+
+  if (msg.type === 'QLHT_FAP_PAGE_CAPTURED' && msg.payload) {
+    (async () => {
+      const cur = await getExtState();
+      const incoming = msg.payload;
+      const mergedStudent = {
+        ...(cur.student || {}),
+        ...(incoming.student && incoming.student.rollNumber ? incoming.student : {})
+      };
+      const nextCounts = {
+        sessions: msg.pageKind === 'weekly' ? (incoming.sessions || []).length : ((cur.lastCounts && cur.lastCounts.sessions) || 0),
+        exams: msg.pageKind === 'exams' ? (incoming.exams || []).length : ((cur.lastCounts && cur.lastCounts.exams) || 0)
+      };
+      const nextState = await saveExtState({
+        status: 'synced',
+        student: mergedStudent,
+        lastSyncAt: incoming.fetchedAt || new Date().toISOString(),
+        lastError: '',
+        lastCounts: nextCounts,
+        lastPayload: incoming,
+        pendingDelivery: true
+      });
+      const deliveredTabs = await broadcastPayloadToTkbTabs(incoming, nextState);
+      if (deliveredTabs > 0) {
+        await saveExtState({ pendingDelivery: false });
+      }
+      sendResponse({ ok: true, deliveredTabs, state: nextState });
+    })();
     return true;
   }
 

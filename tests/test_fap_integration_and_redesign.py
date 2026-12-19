@@ -362,6 +362,7 @@ class TestExtensionAndRedesignIntegrity(unittest.TestCase):
         required_files = [
             "fap-extension/manifest.json",
             "fap-extension/fap_parser.js",
+            "fap-extension/fap_watcher.js",
             "fap-extension/background.js",
             "fap-extension/tkb_bridge.js",
             "fap-extension/popup.html",
@@ -401,6 +402,9 @@ class TestExtensionAndRedesignIntegrity(unittest.TestCase):
         self.assertIn("const FapSyncManager =", html)
         self.assertIn("QLHT_FAP_EXTENSION", html)
         self.assertIn("QLHT_TKB_APP", html)
+        self.assertIn('id="fapQuickPasteInput"', html)
+        self.assertIn('id="fapQuickPasteSyncBtn"', html)
+        self.assertIn("parseClipboardToFapPayload", html)
 
         # Desktop FAB hidden by default (shown only on mobile <=900px) to fix Sunday Slot 5 overlap
         self.assertIn(".fab-btn {", html)

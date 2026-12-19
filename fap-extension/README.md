@@ -1,16 +1,25 @@
-# QLHT — FAP Auto-Sync Connector (Chrome / Edge Extension)
+# QLHT — FAP Auto-Sync Connector (v1.1.0 · Manifest V3)
 
-Tiện ích đồng bộ **tự động, chỉ đọc (read-only)** từ cổng đào tạo FPT (`https://fap.fpt.edu.vn/`) sang hệ thống thời khóa biểu **QLHT TKB** mà **không cần copy-paste thủ công**, **không lưu mật khẩu FAP**, và **tuân thủ hoàn toàn bảo mật Cloudflare + Google/FEID SSO**.
+Tiện ích trình duyệt nhẹ, **chỉ đọc (Read-Only)** giúp **tự động bắt lịch học & lịch thi ngay khi bạn mở FAP FPT** và đồng bộ thẳng vào **QLHT TKB** — không cần copy-paste, không lưu mật khẩu hay cookie, không vượt Cloudflare/CAPTCHA.
 
-## Cài đặt 1 lần duy nhất (15 giây trên Chrome hoặc Microsoft Edge)
+## Hỗ trợ trình duyệt
+- **Cốc Cốc**: `coccoc://extensions/`
+- **Google Chrome**: `chrome://extensions/`
+- **Microsoft Edge**: `edge://extensions/`
 
-1. Mở trình duyệt Chrome (`chrome://extensions`) hoặc Microsoft Edge (`edge://extensions`).
-2. Bật công tắc **Developer mode (Chế độ dành cho nhà phát triển)** ở góc trên/trái.
-3. Nhấn **Load unpacked (Tải tiện ích đã giải nén)** và chọn thư mục:
-   `D:\Documents\Ai_independent\WEB\TKB\fap-extension`
+## Cài đặt 1 lần duy nhất (20 giây)
+1. Mở trang quản lý tiện ích (`coccoc://extensions/`, `chrome://extensions/` hoặc `edge://extensions/`).
+2. Bật công tắc **Developer mode (Chế độ cho nhà phát triển)** ở góc trên phải.
+3. Bấm **Load unpacked (Tải tiện ích đã giải nén)** và chọn thư mục `fap-extension` này.
 
-## Cách sử dụng
+## 2 chế độ hoạt động tự động
+1. **Auto-Watcher (Tự bắt lịch khi mở trang FAP)**:
+   - Mỗi khi bạn mở `https://fap.fpt.edu.vn/Report/ScheduleOfWeek.aspx` hoặc `ScheduleExams.aspx`, tiện ích tự đọc bảng lịch đã hiển thị trên màn hình và đẩy thẳng sang tab TKB (hoặc lưu sẵn để tự nạp ngay khi bạn mở TKB).
+   - Không bao giờ bị Cloudflare chặn vì đọc trực tiếp trang bạn vừa mở.
+2. **Quét đa tuần nền (4 tuần + Lịch thi)**:
+   - Bấm **Đồng bộ ngay** trong mục **Đồng bộ FAP** của TKB (hoặc popup tiện ích) để tự động lấy 4 tuần liên tiếp + lịch thi và đồng bộ Cloud sang điện thoại.
 
-1. Đăng nhập bình thường vào `https://fap.fpt.edu.vn/` bằng tài khoản FPT / FEID / Google trên trình duyệt.
-2. Mở QLHT TKB (`https://tkb-taupe.vercel.app/` hoặc `http://localhost:8080`), vào mục **Đồng bộ FAP** ở thanh bên trái.
-3. Nhấn **Đồng bộ ngay** (hoặc bật chế độ **Tự động đồng bộ**). Toàn bộ lịch học tuần hiện tại, các tuần kế tiếp và lịch thi sẽ tự động cập nhật vào TKB mà không ghi đè dữ liệu cá nhân của bạn.
+## Cam kết bảo mật
+- Chỉ yêu cầu quyền tối thiểu trên `fap.fpt.edu.vn` và địa chỉ TKB của bạn.
+- Không đọc/lưu mật khẩu, không gửi dữ liệu học tập ra máy chủ bên thứ ba.
+- Không ghi đè môn học, màu sắc hay chỉnh sửa cá nhân bạn đã tạo trong TKB.

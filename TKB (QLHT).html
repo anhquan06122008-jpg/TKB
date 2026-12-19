@@ -2338,13 +2338,36 @@ legend {
             </div>
             <div style="font-size:12.5px; color:var(--text-muted); display:grid; gap:10px; line-height:1.55;">
               <p style="margin:0;">
-                Vì <code>fap.fpt.edu.vn</code> được bảo vệ bởi <b>Cloudflare Turnstile</b> và <b>Google/FEID SSO</b> (không có REST API công khai), QLHT sử dụng <b>Tiện ích QLHT FAP Connector (Manifest V3)</b> chạy trực tiếp trên phiên trình duyệt đã đăng nhập hợp lệ của bạn — loại bỏ hoàn toàn việc copy-paste.
+                Vì <code>fap.fpt.edu.vn</code> được bảo vệ bởi <b>Cloudflare Turnstile</b> và <b>Google/FEID SSO</b>, QLHT cung cấp tiện ích <b>QLHT FAP Connector v1.1 (Auto-Watcher)</b> chạy trên <b>Cốc Cốc, Chrome và Edge</b> — chỉ cần mở trang FAP là tự động bắt lịch đẩy thẳng sang TKB.
               </p>
               <ol style="padding-left:18px; display:grid; gap:6px; color:var(--text-main);">
-                <li>Mở <code>chrome://extensions</code> hoặc <code>edge://extensions</code> và bật <b>Developer mode</b>.</li>
+                <li>Mở <code>coccoc://extensions</code>, <code>chrome://extensions</code> hoặc <code>edge://extensions</code> và bật <b>Developer mode</b>.</li>
                 <li>Chọn <b>Load unpacked</b> → trỏ tới thư mục <code>fap-extension</code> trong dự án TKB.</li>
-                <li>Đăng nhập <code>fap.fpt.edu.vn</code> bình thường, sau đó bấm <b>Đồng bộ ngay</b> ở trên.</li>
+                <li>Mở trang Thời khóa biểu / Lịch thi trên <code>fap.fpt.edu.vn</code> như bình thường — tiện ích sẽ <b>tự động bắt lịch</b> đẩy sang TKB (hoặc bấm <b>Đồng bộ ngay</b> để quét 4 tuần liên tiếp).</li>
               </ol>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-card" id="fapQuickPasteCard">
+          <div class="dash-card-header">
+            <h3>Dán nhanh từ FAP (Ctrl+A → Ctrl+C → Ctrl+V)</h3>
+            <span style="font-size:11.5px; color:var(--text-muted);">Dự phòng khi không cài tiện ích hoặc dùng trên điện thoại</span>
+          </div>
+          <div style="display:grid; gap:10px;">
+            <p style="margin:0; font-size:12.5px; color:var(--text-muted); line-height:1.5;">
+              Mở trang <b>Lịch học tuần</b> (<code>ScheduleOfWeek.aspx</code>) hoặc <b>Lịch thi</b> (<code>ScheduleExams.aspx</code>) trên FAP → bấm <b>Ctrl+A</b> rồi <b>Ctrl+C</b> → dán trực tiếp (<b>Ctrl+V</b>) vào ô bên dưới. Hệ thống giữ nguyên cấu trúc bảng HTML, tự phân tách dữ liệu FAP và không ghi đè lịch cá nhân.
+            </p>
+            <textarea id="fapQuickPasteInput" rows="4" placeholder="Dán (Ctrl+V) toàn bộ trang Thời khóa biểu hoặc Lịch thi từ fap.fpt.edu.vn vào đây..." style="width:100%; resize:vertical; font-family:var(--font-mono); font-size:12px; padding:10px 12px; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--bg-input); color:var(--text-main);"></textarea>
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+              <div id="fapQuickPastePreview" style="font-size:12px; color:var(--text-muted);">Chưa có dữ liệu dán. Hỗ trợ cả bảng HTML (PC) lẫn văn bản thuần (điện thoại).</div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--text-muted);">Năm học:
+                  <input type="number" id="fapQuickPasteYear" min="2020" max="2035" value="2026" style="width:74px; height:30px; padding:0 8px; font-size:12px; font-family:var(--font-mono);">
+                </label>
+                <button type="button" class="btn" id="fapQuickPasteClearBtn">Xóa ô dán</button>
+                <button type="button" class="btn primary" id="fapQuickPasteSyncBtn">Phân tích &amp; Đồng bộ vào TKB</button>
+              </div>
             </div>
           </div>
         </div>
@@ -8378,6 +8401,280 @@ legend {
       }
     },
 
+    _lastPastedHtml: '',
+
+    _normalizeClipDate(raw, fallbackYear) {
+      const s = String(raw || '').trim();
+      let m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+      m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (m) return `${m[3]}-${String(m[2]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`;
+      m = s.match(/^(\d{1,2})\/(\d{1,2})$/);
+      if (m) return `${fallbackYear || new Date().getFullYear()}-${String(m[2]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`;
+      return '';
+    },
+
+    _parseCellSessionText(text, isoDate, slot, links = []) {
+      const clean = String(text || '').replace(/\s+/g, ' ').trim();
+      if (!clean || clean === '-' || clean === '—') return null;
+      const codeM = clean.match(/\b([A-Z]{2,5}\d{3}[A-Z]?)\b/);
+      if (!codeM) return null;
+      const code = codeM[1].toUpperCase();
+      const roomM = clean.match(/\bat\s+([^\n()]+)/i);
+      const room = roomM ? roomM[1].replace(/\s+/g, ' ').trim().slice(0, 60) : '';
+      const low = clean.toLowerCase();
+      let attendance = 'not_yet';
+      if (low.includes('(attended)') || low.includes('present')) attendance = 'attended';
+      else if (low.includes('(absent)')) attendance = 'absent';
+      const timeM = clean.match(/\((\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})\)/);
+      const meetUrl = (links || []).find(u => /meet\.google\.com|edunext\.fpt\.edu\.vn|zoom\.us|teams\.microsoft\.com/i.test(u)) || '';
+      return {
+        fapKey: `fap:${code}:${isoDate}:s${slot}`,
+        code,
+        name: code,
+        date: isoDate,
+        slot,
+        room,
+        lecturer: '',
+        attendance,
+        startTime: timeM ? timeM[1].padStart(5, '0') : '',
+        endTime: timeM ? timeM[2].padStart(5, '0') : '',
+        meetUrl: meetUrl.slice(0, 200)
+      };
+    },
+
+    parseClipboardToFapPayload(rawText, rawHtml = '', fallbackYear = null) {
+      const yearFromContent = (() => {
+        const comb = (rawText || '') + ' ' + (rawHtml || '');
+        const ym = comb.match(/\b(202[4-9]|203\d)\b/);
+        return Number(fallbackYear) || (ym ? Number(ym[1]) : new Date().getFullYear());
+      })();
+
+      const sessions = [];
+      const exams = [];
+      const weekDates = [];
+      let student = { rollNumber: '', campus: '', displayLabel: '' };
+
+      const plainAll = String(rawText || '').replace(/\s+/g, ' ');
+      const rollM = plainAll.match(/\b([A-Z]{2}\d{6})\b/);
+      const campusM = plainAll.match(/(FU-(?:Hòa Lạc|Hồ Chí Minh|Đà Nẵng|Cần Thơ|Quy Nhơn|HL|HCM|DN|CT|QN))/i);
+      if (rollM) {
+        student = {
+          rollNumber: rollM[1].toUpperCase(),
+          campus: campusM ? campusM[1] : '',
+          displayLabel: rollM[1].toUpperCase() + (campusM ? ` · ${campusM[1]}` : '')
+        };
+      }
+
+      // 1. High-fidelity DOM HTML table parser (captured automatically on Ctrl+V from Chrome/Edge/Cốc Cốc)
+      if (rawHtml && /<table/i.test(rawHtml) && typeof DOMParser === 'function') {
+        try {
+          const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
+          const tables = [...doc.querySelectorAll('table')];
+          for (const tbl of tables) {
+            const rows = [...tbl.querySelectorAll('tr')].map(tr => [...tr.querySelectorAll('th,td')]);
+            if (rows.length < 2) continue;
+
+            // Check Weekly Timetable
+            let dateRowIdx = -1;
+            let detected = [];
+            for (let i = 0; i < Math.min(4, rows.length); i++) {
+              const hits = [];
+              for (const cell of rows[i]) {
+                const dm = (cell.textContent || '').match(/\b(\d{1,2}\/\d{1,2}(?:\/\d{4})?)\b/);
+                if (dm) {
+                  const iso = this._normalizeClipDate(dm[1], yearFromContent);
+                  if (iso) hits.push(iso);
+                }
+              }
+              if (hits.length >= 5) {
+                dateRowIdx = i;
+                detected = hits.slice(0, 7);
+                break;
+              }
+            }
+            if (dateRowIdx >= 0) {
+              weekDates.push(...detected);
+              for (let r = dateRowIdx + 1; r < rows.length; r++) {
+                const row = rows[r];
+                if (row.length < 2) continue;
+                const sm = (row[0].textContent || '').match(/Slot\s*(\d)/i);
+                if (!sm) continue;
+                const slot = Number(sm[1]);
+                if (slot < 1 || slot > 8) continue;
+                for (let ci = 0; ci < detected.length; ci++) {
+                  const td = row[ci + 1];
+                  if (!td) continue;
+                  const links = [...td.querySelectorAll('a[href]')].map(a => a.getAttribute('href') || '').filter(u => /^https?:\/\//i.test(u));
+                  const sess = this._parseCellSessionText(td.textContent || '', detected[ci], slot, links);
+                  if (sess) sessions.push(sess);
+                }
+              }
+              continue;
+            }
+
+            // Check Exam Schedule table
+            const headers = rows[0].map(c => (c.textContent || '').toLowerCase().trim());
+            const joinedH = headers.join(' ');
+            if (joinedH.includes('subject') && joinedH.includes('date')) {
+              const idxOf = (...keys) => headers.findIndex(h => keys.some(k => h.includes(k)));
+              const iCode = idxOf('subject code', 'code');
+              const iName = idxOf('subject name', 'subject');
+              const iDate = idxOf('date');
+              const iRoom = idxOf('room');
+              const iTime = idxOf('time');
+              const iForm = idxOf('exam form', 'form', 'type');
+              for (let r = 1; r < rows.length; r++) {
+                const row = rows[r];
+                if (row.length < 3) continue;
+                const code = iCode >= 0 && row[iCode] ? (row[iCode].textContent || '').trim().toUpperCase().slice(0, 24) : '';
+                const name = iName >= 0 && row[iName] ? (row[iName].textContent || '').replace(/\s+/g, ' ').trim().slice(0, 120) : code;
+                const isoDate = iDate >= 0 && row[iDate] ? this._normalizeClipDate(row[iDate].textContent || '', yearFromContent) : '';
+                if (!isoDate || (!code && !name)) continue;
+                const room = iRoom >= 0 && row[iRoom] ? (row[iRoom].textContent || '').trim().slice(0, 60) : '';
+                const rawTime = iTime >= 0 && row[iTime] ? (row[iTime].textContent || '').trim() : '08:00';
+                const tm = rawTime.match(/(\d{1,2}:\d{2})/);
+                const startTime = tm ? tm[1].padStart(5, '0') : '08:00';
+                const seat = iForm >= 0 && row[iForm] ? (row[iForm].textContent || '').trim().slice(0, 60) : '';
+                exams.push({
+                  fapExamKey: `fap_exam:${code || name}:${isoDate}:${startTime}`,
+                  code,
+                  subjectName: code && !name.includes(code) ? `${name} (${code})` : (name || code),
+                  date: isoDate,
+                  time: startTime,
+                  room,
+                  seat,
+                  notes: rawTime ? `Dán nhanh từ FAP (${rawTime})` : 'Dán nhanh từ FAP',
+                  durationMin: 90
+                });
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      // 2. Fallback Plain-Text Parser (Tab-separated rows from Ctrl+A/Ctrl+C or Mobile browser copy)
+      if (!sessions.length && !exams.length && rawText) {
+        const lines = String(rawText).replace(/\r\n/g, '\n').split('\n');
+        let detected = [];
+        for (const ln of lines) {
+          const matches = [...ln.matchAll(/\b(\d{1,2}\/\d{1,2}(?:\/\d{4})?)\b/g)].map(m => this._normalizeClipDate(m[1], yearFromContent)).filter(Boolean);
+          if (matches.length >= 5) {
+            detected = matches.slice(0, 7);
+            weekDates.push(...detected);
+            break;
+          }
+        }
+
+        if (detected.length) {
+          // Group multiline slot rows starting with "Slot X"
+          const slotChunks = [];
+          let curSlot = 0;
+          let curBuf = [];
+          for (const ln of lines) {
+            const sm = ln.match(/^\s*Slot\s*(\d)\b([\s\S]*)/i);
+            if (sm) {
+              if (curSlot) slotChunks.push({ slot: curSlot, text: curBuf.join('\n') });
+              curSlot = Number(sm[1]);
+              curBuf = [sm[2] || ''];
+            } else if (curSlot) {
+              if (/^\s*(?:More note|I give up|Powered by|©|Mọi góp ý)/i.test(ln)) {
+                slotChunks.push({ slot: curSlot, text: curBuf.join('\n') });
+                curSlot = 0;
+                curBuf = [];
+              } else {
+                curBuf.push(ln);
+              }
+            }
+          }
+          if (curSlot) slotChunks.push({ slot: curSlot, text: curBuf.join('\n') });
+
+          for (const ch of slotChunks) {
+            if (ch.slot < 1 || ch.slot > 8) continue;
+            const cells = ch.text.split('\t').map(c => c.trim());
+            const startOffset = (cells.length > detected.length && cells[0] === '') ? 1 : 0;
+            for (let ci = 0; ci < detected.length; ci++) {
+              const cellTxt = cells[ci + startOffset] || '';
+              const sess = this._parseCellSessionText(cellTxt, detected[ci], ch.slot, []);
+              if (sess) sessions.push(sess);
+            }
+          }
+        }
+
+        // Plain-text exam rows fallback (contains course code + dd/mm/yyyy + HH:MM)
+        if (!sessions.length) {
+          for (const ln of lines) {
+            const cols = ln.split('\t').map(c => c.trim()).filter(Boolean);
+            const dm = ln.match(/\b(\d{1,2}\/\d{1,2}\/\d{4})\b/);
+            const cm = ln.match(/\b([A-Z]{2,5}\d{3}[A-Z]?)\b/);
+            if (dm && cm) {
+              const isoDate = this._normalizeClipDate(dm[1], yearFromContent);
+              const tm = ln.match(/(\d{1,2}:\d{2})/);
+              const startTime = tm ? tm[1].padStart(5, '0') : '08:00';
+              const code = cm[1].toUpperCase();
+              const room = cols.find(c => /^[A-Z]{2}-[A-Z0-9]+$|^\d{3}[A-Z]?$/i.test(c)) || '';
+              if (isoDate) {
+                exams.push({
+                  fapExamKey: `fap_exam:${code}:${isoDate}:${startTime}`,
+                  code,
+                  subjectName: code,
+                  date: isoDate,
+                  time: startTime,
+                  room,
+                  seat: '',
+                  notes: 'Dán nhanh từ FAP',
+                  durationMin: 90
+                });
+              }
+            }
+          }
+        }
+      }
+
+      // Deduplicate
+      const sMap = new Map();
+      sessions.forEach(s => sMap.set(s.fapKey, s));
+      const eMap = new Map();
+      exams.forEach(ex => eMap.set(ex.fapExamKey, ex));
+      const sortedDates = [...new Set(weekDates)].sort();
+
+      return {
+        trigger: 'clipboard_paste',
+        fetchedAt: new Date().toISOString(),
+        student,
+        syncedWindow: {
+          from: sortedDates[0] || '',
+          to: sortedDates[sortedDates.length - 1] || ''
+        },
+        sessions: [...sMap.values()],
+        exams: [...eMap.values()]
+      };
+    },
+
+    updateQuickPastePreview() {
+      const box = $('fapQuickPastePreview');
+      const inp = $('fapQuickPasteInput');
+      if (!box || !inp) return;
+      const rawText = inp.value || '';
+      if (!rawText.trim() && !this._lastPastedHtml) {
+        box.style.color = 'var(--text-muted)';
+        box.textContent = 'Chưa có dữ liệu dán. Hỗ trợ cả bảng HTML (PC) lẫn văn bản thuần (điện thoại).';
+        return;
+      }
+      const yr = $('fapQuickPasteYear') ? Number($('fapQuickPasteYear').value) : new Date().getFullYear();
+      const parsed = this.parseClipboardToFapPayload(rawText, this._lastPastedHtml, yr);
+      if (parsed.sessions.length || parsed.exams.length) {
+        box.style.color = 'var(--success)';
+        const winTxt = parsed.syncedWindow.from && parsed.syncedWindow.to
+          ? ` (${shown(parsed.syncedWindow.from)} → ${shown(parsed.syncedWindow.to)})`
+          : '';
+        box.textContent = `Nhận diện thành công: ${parsed.sessions.length} buổi học${winTxt}, ${parsed.exams.length} lịch thi. Bấm "Phân tích & Đồng bộ vào TKB" để nạp ngay.`;
+      } else {
+        box.style.color = 'var(--warning)';
+        box.textContent = 'Chưa nhận diện được bảng lịch FAP trong nội dung đã dán. Hãy đảm bảo bạn đã Ctrl+A & Ctrl+C toàn bộ trang ScheduleOfWeek hoặc ScheduleExams.';
+      }
+    },
+
     init() {
       if (this._initialized) return;
       this._initialized = true;
@@ -8443,6 +8740,47 @@ legend {
             $('fapAutoIntervalSelect') ? $('fapAutoIntervalSelect').value : 30,
             $('fapConflictPolicySelect') ? $('fapConflictPolicySelect').value : 'preserve_user_edits'
           );
+        });
+      }
+
+      if ($('fapQuickPasteYear')) {
+        $('fapQuickPasteYear').value = String(new Date().getFullYear());
+        $('fapQuickPasteYear').addEventListener('change', () => this.updateQuickPastePreview());
+      }
+      if ($('fapQuickPasteInput')) {
+        $('fapQuickPasteInput').addEventListener('paste', e => {
+          try {
+            this._lastPastedHtml = (e.clipboardData && e.clipboardData.getData('text/html')) || '';
+          } catch (err) {
+            this._lastPastedHtml = '';
+          }
+          setTimeout(() => this.updateQuickPastePreview(), 30);
+        });
+        $('fapQuickPasteInput').addEventListener('input', () => {
+          if (!$('fapQuickPasteInput').value.trim()) this._lastPastedHtml = '';
+          this.updateQuickPastePreview();
+        });
+      }
+      if ($('fapQuickPasteClearBtn')) {
+        $('fapQuickPasteClearBtn').addEventListener('click', () => {
+          this._lastPastedHtml = '';
+          if ($('fapQuickPasteInput')) $('fapQuickPasteInput').value = '';
+          this.updateQuickPastePreview();
+        });
+      }
+      if ($('fapQuickPasteSyncBtn')) {
+        $('fapQuickPasteSyncBtn').addEventListener('click', () => {
+          const rawText = $('fapQuickPasteInput') ? $('fapQuickPasteInput').value : '';
+          const yr = $('fapQuickPasteYear') ? Number($('fapQuickPasteYear').value) : new Date().getFullYear();
+          const parsed = this.parseClipboardToFapPayload(rawText, this._lastPastedHtml, yr);
+          if (!parsed.sessions.length && !parsed.exams.length) {
+            showToast('Không tìm thấy buổi học hoặc lịch thi FAP hợp lệ trong nội dung đã dán.', 'error');
+            return;
+          }
+          this.applyIncomingPayload(parsed, 'clipboard_paste');
+          this._lastPastedHtml = '';
+          if ($('fapQuickPasteInput')) $('fapQuickPasteInput').value = '';
+          this.updateQuickPastePreview();
         });
       }
 

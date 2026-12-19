@@ -12,9 +12,18 @@
       window.postMessage({
         source: 'QLHT_FAP_EXTENSION',
         type: 'EXTENSION_READY',
-        extensionVersion: res.extensionVersion || '1.0.0',
+        extensionVersion: res.extensionVersion || '1.1.0',
         state: res.state || {}
       }, '*');
+      if (res.pendingPayload) {
+        window.postMessage({
+          source: 'QLHT_FAP_EXTENSION',
+          type: 'SYNC_RESULT',
+          ok: true,
+          payload: res.pendingPayload,
+          state: res.state || {}
+        }, '*');
+      }
     });
   }
 
