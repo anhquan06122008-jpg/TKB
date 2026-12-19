@@ -1,12 +1,13 @@
 {
   "manifest_version": 3,
   "name": "QLHT — FAP Auto-Sync Connector",
-  "version": "1.1.0",
-  "description": "Tự động bắt lịch học & lịch thi ngay khi mở FAP FPT (Chrome / Edge / Cốc Cốc) và đồng bộ sang QLHT TKB. Chỉ đọc, không lưu mật khẩu.",
+  "version": "1.2.0",
+  "description": "Tự động bắt lịch học & lịch thi ngay khi mở FAP FPT (Cốc Cốc / Chrome / Edge) và đồng bộ sang QLHT TKB. Chỉ đọc, không lưu mật khẩu.",
   "permissions": [
     "storage",
     "alarms",
-    "tabs"
+    "tabs",
+    "scripting"
   ],
   "host_permissions": [
     "https://fap.fpt.edu.vn/*",
@@ -22,7 +23,7 @@
     {
       "matches": [
         "https://tkb-taupe.vercel.app/*",
-        "https://anhquan06122008-jpg.github.io/TKB/*",
+        "https://anhquan06122008-jpg.github.io/*",
         "http://localhost/*",
         "http://127.0.0.1/*"
       ],
@@ -31,8 +32,7 @@
     },
     {
       "matches": [
-        "https://fap.fpt.edu.vn/Report/ScheduleOfWeek.aspx*",
-        "https://fap.fpt.edu.vn/Exam/ScheduleExams.aspx*"
+        "https://fap.fpt.edu.vn/*"
       ],
       "js": ["fap_parser.js", "fap_watcher.js"],
       "run_at": "document_idle"

@@ -12,7 +12,7 @@
       window.postMessage({
         source: 'QLHT_FAP_EXTENSION',
         type: 'EXTENSION_READY',
-        extensionVersion: res.extensionVersion || '1.1.0',
+        extensionVersion: res.extensionVersion || '1.2.0',
         state: res.state || {}
       }, '*');
       if (res.pendingPayload) {
@@ -26,6 +26,13 @@
       }
     });
   }
+
+  // If already injected on this tab, simply re-announce presence without duplicating listeners
+  if (window.__QLHT_FAP_BRIDGE_LOADED__) {
+    announcePresence();
+    return;
+  }
+  window.__QLHT_FAP_BRIDGE_LOADED__ = true;
 
   // Listen to requests initiated from TKB Web App UI
   window.addEventListener('message', (event) => {

@@ -152,15 +152,31 @@ async function runAuthorizedFapSync(trigger = 'manual') {
   }
 }
 
+const TKB_TAB_PATTERNS = [
+  'https://tkb-taupe.vercel.app/*',
+  'https://anhquan06122008-jpg.github.io/*',
+  'http://localhost/*',
+  'http://127.0.0.1/*'
+];
+
+async function injectIntoExistingTabs() {
+  if (!chrome.scripting || !chrome.scripting.executeScript) return;
+  try {
+    const tkbTabs = await chrome.tabs.query({ url: TKB_TAB_PATTERNS });
+    for (const tab of tkbTabs) {
+      if (!tab.id) continue;
+      chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['tkb_bridge.js'] }).catch(() => {});
+    }
+    const fapTabs = await chrome.tabs.query({ url: ['https://fap.fpt.edu.vn/*'] });
+    for (const tab of fapTabs) {
+      if (!tab.id) continue;
+      chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['fap_parser.js', 'fap_watcher.js'] }).catch(() => {});
+    }
+  } catch (e) {}
+}
+
 async function broadcastPayloadToTkbTabs(payload, state) {
-  const tabs = await chrome.tabs.query({
-    url: [
-      'https://tkb-taupe.vercel.app/*',
-      'https://anhquan06122008-jpg.github.io/TKB/*',
-      'http://localhost/*',
-      'http://127.0.0.1/*'
-    ]
-  });
+  const tabs = await chrome.tabs.query({ url: TKB_TAB_PATTERNS });
   let delivered = 0;
   for (const tab of tabs) {
     try {
@@ -191,6 +207,12 @@ async function scheduleAutoSyncAlarm() {
 
 chrome.runtime.onInstalled.addListener(() => {
   scheduleAutoSyncAlarm();
+  injectIntoExistingTabs();
+});
+
+chrome.runtime.onStartup.addListener(() => {
+  scheduleAutoSyncAlarm();
+  injectIntoExistingTabs();
 });
 
 chrome.alarms.onAlarm.addListener(alarm => {
@@ -210,7 +232,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       }
       sendResponse({
         ok: true,
-        extensionVersion: '1.1.0',
+        extensionVersion: '1.2.0',
         pendingPayload,
         state: {
           status: st.status,

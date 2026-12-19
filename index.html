@@ -205,10 +205,10 @@ body {
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  padding: 14px 10px 12px;
+  padding: 12px 10px 10px;
   flex-shrink: 0;
   z-index: 40;
-  overflow-y: auto;
+  overflow: hidden;
   transition: transform 0.2s var(--ease-ui);
 }
 
@@ -216,9 +216,10 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 4px 8px 14px;
+  padding: 4px 8px 12px;
   border-bottom: 1px solid var(--border-light);
-  margin-bottom: 12px;
+  margin-bottom: 10px;
+  flex-shrink: 0;
 }
 .brand-icon {
   width: 32px;
@@ -250,6 +251,8 @@ body {
   flex-direction: column;
   gap: 2px;
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 .nav-section-divider {
   height: 1px;
@@ -8211,7 +8214,7 @@ legend {
     requestSync(trigger = 'manual') {
       if (!this.state.extensionDetected) {
         this.state.status = 'failed';
-        this.state.lastError = 'Chưa phát hiện tiện ích QLHT FAP Connector trên trình duyệt. Hãy cài thư mục fap-extension (1 lần duy nhất) trong Chrome/Edge rồi bấm Kết nối lại.';
+        this.state.lastError = 'Chưa phát hiện tiện ích QLHT FAP Connector trên trình duyệt. Hãy tải thư mục D:\\Documents\\Ai_independent\\WEB\\TKB\\fap-extension tại coccoc://extensions (hoặc chrome://extensions), tải lại trang này (F5) rồi bấm Đồng bộ ngay — hoặc kéo xuống dùng ngay ô Dán nhanh (Ctrl+A → Ctrl+C → Ctrl+V) bên dưới!';
         this._appendLog({ trigger, status: 'failed', summary: 'Chưa cài tiện ích kết nối FAP', error: this.state.lastError });
         this.refreshUI();
         showToast('Chưa cài tiện ích QLHT FAP Connector trên trình duyệt.', 'error');
