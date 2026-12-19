@@ -2262,6 +2262,7 @@ legend {
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn primary" id="fapSyncNowBtn">Đồng bộ ngay</button>
+            <button type="button" class="btn" id="fapJumpQuickPasteBtn">Dán nhanh (không cần cài)</button>
             <button type="button" class="btn" id="fapOpenPortalBtn">Mở FAP để đăng nhập</button>
             <button type="button" class="btn" id="fapReconnectBtn">Kết nối lại</button>
             <button type="button" class="btn danger" id="fapDisconnectBtn" style="display:none;">Ngắt kết nối</button>
@@ -8212,6 +8213,10 @@ legend {
     },
 
     requestSync(trigger = 'manual') {
+      if (!this.state.extensionDetected && document.documentElement && document.documentElement.dataset && document.documentElement.dataset.qlhtFapExt) {
+        this.state.extensionDetected = true;
+        this.state.extensionVersion = document.documentElement.dataset.qlhtFapExt;
+      }
       if (!this.state.extensionDetected) {
         this.state.status = 'failed';
         this.state.lastError = 'Chưa phát hiện tiện ích QLHT FAP Connector trên trình duyệt. Hãy tải thư mục D:\\Documents\\Ai_independent\\WEB\\TKB\\fap-extension tại coccoc://extensions (hoặc chrome://extensions), tải lại trang này (F5) rồi bấm Đồng bộ ngay — hoặc kéo xuống dùng ngay ô Dán nhanh (Ctrl+A → Ctrl+C → Ctrl+V) bên dưới!';
@@ -8725,6 +8730,14 @@ legend {
       });
 
       if ($('fapSyncNowBtn')) $('fapSyncNowBtn').addEventListener('click', () => this.requestSync('manual'));
+      if ($('fapJumpQuickPasteBtn')) {
+        $('fapJumpQuickPasteBtn').addEventListener('click', () => {
+          const card = $('fapQuickPasteCard');
+          const inp = $('fapQuickPasteInput');
+          if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (inp) setTimeout(() => inp.focus(), 250);
+        });
+      }
       if ($('fapOpenPortalBtn')) $('fapOpenPortalBtn').addEventListener('click', () => window.open('https://fap.fpt.edu.vn/', '_blank', 'noopener'));
       if ($('fapReconnectBtn')) {
         $('fapReconnectBtn').addEventListener('click', () => {

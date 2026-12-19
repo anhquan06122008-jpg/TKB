@@ -6,6 +6,10 @@
 (function () {
   'use strict';
 
+  try {
+    document.documentElement.dataset.qlhtFapExt = '1.2.1';
+  } catch (e) {}
+
   function announcePresence() {
     chrome.runtime.sendMessage({ type: 'QLHT_FAP_PING' }, (res) => {
       if (chrome.runtime.lastError || !res) return;
